@@ -1,0 +1,11 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.index, name='index'),
+    path('api/upload/', views.upload_file, name='upload_file'),
+    path('api/match/', views.find_match, name='find_match'),
+    path('api/files/', views.list_files, name='list_files'),
+    path('api/files/<int:file_id>/', views.get_file_info, name='get_file_info'),
+]
+

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="200" height="50">
+  <!-- Lightbulb Icon -->
+  <g transform="translate(10, 10)">
+    <circle cx="15" cy="15" r="12" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <path d="M 15 5 L 15 8 M 15 22 L 15 25 M 8 15 L 5 15 M 22 15 L 25 15" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 10 10 Q 15 5 20 10 M 10 20 Q 15 25 20 20" stroke="#2563eb" stroke-width="1.5" fill="none"/>
+    <path d="M 15 25 L 12 30 L 18 30 Z" fill="#2563eb"/>
+  </g>
+  
+  <!-- Text: imagineers -->
+  <text x="50" y="35" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#2563eb" text-transform="lowercase">imagineers</text>
+  
+  <!-- Gear Icon (replacing 'o' in group) -->
+  <g transform="translate(200, 60)">
+    <circle cx="12" cy="12" r="10" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <circle cx="12" cy="12" r="4" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+    <path d="M 12 2 L 12 4 M 12 20 L 12 22 M 2 12 L 4 12 M 20 12 L 22 12" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 7 5 L 8 7 M 17 5 L 16 7 M 7 19 L 8 17 M 17 19 L 16 17" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Text: gr p -->
+  <text x="215" y="35" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#2563eb" text-transform="lowercase">gr</text>
+  <text x="260" y="35" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#2563eb" text-transform="lowercase">up</text>
+</svg>
+

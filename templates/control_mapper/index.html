@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Intelligence Engine - imagineers group</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #4a90e2;
+            --primary-blue-dark: #357abd;
+            --primary-blue-light: #6ba3e8;
+            --primary-blue-lighter: #8db4ec;
+            --primary-blue-lightest: #e8f2fb;
+            --accent-blue: #357abd;
+            --gradient-start: #5a9fe6;
+            --gradient-end: #4a7bc8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(74, 144, 226, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            padding: 35px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            height: 45px;
+            width: auto;
+            display: block;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: lowercase;
+            letter-spacing: -0.3px;
+        }
+
+        .header .subtitle {
+            font-size: 1em;
+            opacity: 0.92;
+            font-weight: 400;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--primary-blue);
+            border-radius: 2px;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--primary-blue-lighter);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: var(--primary-blue-lightest);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-blue);
+            background: #d4e7f8;
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-blue);
+            background: #c0dff5;
+            transform: scale(1.01);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 12px rgba(74, 144, 226, 0.25);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 16px rgba(74, 144, 226, 0.35);
+            background: linear-gradient(135deg, var(--primary-blue-light) 0%, var(--primary-blue) 100%);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .file-info {
+            background: var(--primary-blue-lightest);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .file-info.active {
+            display: block;
+        }
+
+        .file-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .file-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-info-label {
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .matches-container {
+            display: none;
+        }
+
+        .matches-container.active {
+            display: block;
+        }
+
+        .match-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .match-card:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 3px 15px rgba(74, 144, 226, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .match-card.best-match {
+            border-color: var(--primary-blue);
+            background: linear-gradient(135deg, var(--primary-blue-lightest) 0%, #ffffff 100%);
+            box-shadow: 0 3px 15px rgba(74, 144, 226, 0.2);
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .match-score {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+            color: white;
+            padding: 7px 15px;
+            border-radius: 18px;
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        .match-badge {
+            background: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .match-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .match-id {
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .match-description {
+            color: #666;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.active {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .config-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .config-options {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <div style="display: flex; align-items: center; gap: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                    <!-- Lightbulb Icon -->
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="8"/>
+                        <path d="M12 4v2M12 18v2M4 12h2M18 12h2M8 8l1.5 1.5M14.5 14.5L16 16M8 16l1.5-1.5M14.5 9.5L16 8"/>
+                        <path d="M12 16l-2 4h4l-2-4z"/>
+                    </svg>
+                    <!-- Text: imagineers group -->
+                    <span style="font-size: 24px; font-weight: 500; color: white; letter-spacing: -0.5px;">imagineers gr</span>
+                    <!-- Gear Icon (replacing 'o') -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 2px;">
+                        <circle cx="12" cy="12" r="8"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v3M12 20v3M23 12h-3M4 12H1M19.07 4.93l-2.12 2.12M6.05 17.95l-2.12 2.12M19.07 19.07l-2.12-2.12M6.05 6.05l-2.12-2.12"/>
+                    </svg>
+                    <span style="font-size: 24px; font-weight: 500; color: white; letter-spacing: -0.5px;">up</span>
+                </div>
+            </div>
+            <h1>Control Intelligence Engine</h1>
+            <p class="subtitle">AI-Powered Control Matching using Advanced NLP</p>
+        </div>
+
+        <div class="content">
+            <!-- Alert Messages -->
+            <div id="alert" class="alert"></div>
+
+            <!-- Step 1: File Upload -->
+            <div class="section">
+                <div class="section-title">Step 1: Upload Control Inventory File</div>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <h3>Drag & Drop your Excel/CSV file here</h3>
+                    <p style="margin: 15px 0; color: #666;">or click to browse</p>
+                    <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls,.csv">
+                    <button class="btn" onclick="document.getElementById('fileInput').click()">
+                        Choose File
+                    </button>
+                </div>
+
+                <div class="config-options" id="configOptions" style="display: none;">
+                    <div class="form-group">
+                        <label for="sheetName">Sheet Name (for Excel files)</label>
+                        <input type="text" id="sheetName" value="Tab 2 - Risk Taxonomy" placeholder="Tab 2 - Risk Taxonomy">
+                        <small style="color: #666; font-size: 0.9em;">Leave blank to auto-detect, or enter exact sheet name (e.g., "Tab 2 - Risk Taxonomy")</small>
+                    </div>
+                </div>
+
+                <div class="file-info" id="fileInfo">
+                    <div class="file-info-item">
+                        <span class="file-info-label">File Name:</span>
+                        <span id="fileName">-</span>
+                    </div>
+                    <div class="file-info-item">
+                        <span class="file-info-label">Controls Loaded:</span>
+                        <span id="rowCount">-</span>
+                    </div>
+                    <div class="file-info-item">
+                        <span class="file-info-label">Status:</span>
+                        <span id="fileStatus">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Control Description Input -->
+            <div class="section">
+                <div class="section-title">Step 2: Enter Control Description</div>
+                <div class="form-group">
+                    <label for="controlDescription">Control Description to Match</label>
+                    <textarea 
+                        id="controlDescription" 
+                        placeholder="Paste the control description you want to match here..."
+                    ></textarea>
+                </div>
+                <button class="btn" id="matchBtn" onclick="findMatch()" disabled>
+                    🔍 Find Best Match
+                </button>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing your request...</p>
+            </div>
+
+            <!-- Step 3: Results -->
+            <div class="section">
+                <div class="section-title">Step 3: Matching Results</div>
+                <div class="matches-container" id="matchesContainer">
+                    <div id="matchesList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFileId = null;
+
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const configOptions = document.getElementById('configOptions');
+        const fileInfo = document.getElementById('fileInfo');
+        const matchBtn = document.getElementById('matchBtn');
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+            }
+        });
+
+        function handleFileUpload(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            const sheetName = document.getElementById('sheetName').value.trim();
+            if (sheetName) {
+                formData.append('sheet_name', sheetName);
+            }
+
+            showLoading(true);
+            showAlert('', false);
+
+            fetch('/api/upload/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    currentFileId = data.file_id;
+                    document.getElementById('fileName').textContent = data.file_name;
+                    document.getElementById('rowCount').textContent = data.row_count;
+                    document.getElementById('fileStatus').textContent = '✓ Loaded Successfully';
+                    fileInfo.classList.add('active');
+                    configOptions.style.display = 'none';
+                    matchBtn.disabled = false;
+                    showAlert(data.message, true, 'success');
+                } else {
+                    let errorMsg = data.error || 'Upload failed';
+                    if (data.available_sheets) {
+                        errorMsg += '\nAvailable sheets: ' + data.available_sheets.join(', ');
+                    }
+                    showAlert(errorMsg, true, 'error');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showAlert('Error: ' + error.message, true, 'error');
+            });
+        }
+
+        function findMatch() {
+            const description = document.getElementById('controlDescription').value.trim();
+            
+            if (!description) {
+                showAlert('Please enter a control description', true, 'error');
+                return;
+            }
+
+            if (!currentFileId) {
+                showAlert('Please upload a control file first', true, 'error');
+                return;
+            }
+
+            showLoading(true);
+            showAlert('', false);
+
+            fetch('/api/match/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    file_id: currentFileId,
+                    description: description,
+                    top_n: 5
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                if (data.error) {
+                    showAlert(data.error, true, 'error');
+                } else {
+                    displayMatches(data.matches, data.best_match);
+                    showAlert(`Found ${data.matches.length} match(es)`, true, 'success');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showAlert('Error: ' + error.message, true, 'error');
+            });
+        }
+
+        function displayMatches(matches, bestMatch) {
+            const container = document.getElementById('matchesContainer');
+            const list = document.getElementById('matchesList');
+            
+            if (!matches || matches.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><p>No matches found above similarity threshold</p></div>';
+                container.classList.add('active');
+                return;
+            }
+
+            list.innerHTML = matches.map((match, index) => {
+                const isBest = index === 0;
+                return `
+                    <div class="match-card ${isBest ? 'best-match' : ''}">
+                        <div class="match-header">
+                            <div class="match-score">${match.match_percentage}</div>
+                            ${isBest ? '<span class="match-badge">BEST MATCH</span>' : ''}
+                        </div>
+                        <div class="match-id">Control ID: ${match.control_id}</div>
+                        <div class="match-title">${match.control_name || 'Untitled Control'}</div>
+                        <div class="match-description">${match.description}</div>
+                    </div>
+                `;
+            }).join('');
+
+            container.classList.add('active');
+            
+            // Scroll to results
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('active', show);
+        }
+
+        function showAlert(message, show, type = 'info') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.classList.toggle('active', show);
+            
+            if (show && type !== 'error') {
+                setTimeout(() => {
+                    alert.classList.remove('active');
+                }, 5000);
+            }
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Show config options when file is selected
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                const fileName = fileInput.files[0].name;
+                if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+                    configOptions.style.display = 'block';
+                } else {
+                    configOptions.style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
