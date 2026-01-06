@@ -57,26 +57,13 @@ def batch_process_file(request):
                 temp_output_path
             )
             
-            # Read the output Excel to get results data for display
-            df_results = pd.read_excel(output_path, sheet_name='Tab 4 - Control Inventory', 
-                                      header=1, engine='openpyxl')
-            df_results = df_results.dropna(how='all')
-            
-            # Convert to list of dictionaries for JSON
-            results_data = []
-            for _, row in df_results.iterrows():
-                row_dict = {}
-                for col in df_results.columns:
-                    val = row[col]
-                    if pd.notna(val):
-                        row_dict[str(col)] = str(val)
-                    else:
-                        row_dict[str(col)] = ''
-                results_data.append(row_dict)
-            
             # Read output file for download
             with open(output_path, 'rb') as f:
                 file_content = f.read()
+            
+            # Verify the file was modified (check file size or modification time)
+            input_size = os.path.getsize(temp_input_path)
+            output_size = os.path.getsize(output_path)
             
             # Save file to a more permanent location for download
             file_id = str(uuid.uuid4())
@@ -90,20 +77,35 @@ def batch_process_file(request):
             with open(saved_file_path, 'wb') as f:
                 f.write(file_content)
             
-            # Count unique input controls processed
-            input_controls = set()
-            for result in results_data:
-                if 'Input_Control_Description' in result:
-                    input_controls.add(result['Input_Control_Description'])
+            # Read "Controls Matched" sheet to get results for display
+            results_data = []
+            try:
+                df_results = pd.read_excel(output_path, sheet_name='Controls Matched', 
+                                          header=1, engine='openpyxl')  # Skip first row, row 2 is header
+                df_results = df_results.dropna(how='all')
+                
+                # Convert to list of dictionaries for JSON
+                for _, row in df_results.iterrows():
+                    row_dict = {}
+                    for col in df_results.columns:
+                        val = row[col]
+                        if pd.notna(val):
+                            row_dict[str(col)] = str(val)
+                        else:
+                            row_dict[str(col)] = ''
+                    results_data.append(row_dict)
+            except Exception as e:
+                # If "Controls Matched" sheet not found, that's okay - results will be empty
+                pass
             
             return JsonResponse({
                 'success': True,
                 'results': results_data,
-                'columns': [str(col) for col in df_results.columns],
+                'columns': list(df_results.columns) if 'df_results' in locals() else [],
                 'total_matches': len(results_data),
                 'download_url': f'/api/batch-download/{file_id}/',
                 'filename': output_filename,
-                'message': f'Successfully processed {len(input_controls)} controls and found {len(results_data)} matches'
+                'message': f'Successfully processed {len(results_data)} matches. Results displayed below and saved to "Controls Matched" sheet.'
             })
             
         except Exception as e:

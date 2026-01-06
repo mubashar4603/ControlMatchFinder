@@ -26,17 +26,19 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
             min-height: 100vh;
-            padding: 20px;
+            padding: 0;
+            margin: 0;
             color: #333;
         }
 
         .container {
-            max-width: 1200px;
-            margin: 0 auto;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
             background: white;
-            border-radius: 16px;
-            box-shadow: 0 10px 40px rgba(74, 144, 226, 0.15);
-            overflow: hidden;
+            border-radius: 0;
+            box-shadow: none;
+            overflow-x: hidden;
         }
 
         .header {
@@ -76,7 +78,8 @@
         }
 
         .content {
-            padding: 40px;
+            padding: 40px 60px;
+            min-height: calc(100vh - 200px);
         }
 
         .section {
@@ -442,7 +445,49 @@
             cursor: pointer;
             transition: all 0.3s ease;
             box-shadow: 0 3px 12px rgba(74, 144, 226, 0.25);
-            display: inline-block;
+        }
+
+        #resultsTable {
+            font-size: 0.95em;
+        }
+
+        #resultsTable tbody tr:hover {
+            background-color: #f8f9fa !important;
+            transition: background-color 0.2s ease;
+        }
+
+        #resultsTable td {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        @media (max-width: 1200px) {
+            .content {
+                padding: 30px 40px;
+            }
+            
+            #resultsTable {
+                font-size: 0.85em;
+            }
+            
+            #resultsTable th,
+            #resultsTable td {
+                padding: 12px 8px !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 25px 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
         }
 
         .batch-btn:hover {
@@ -515,6 +560,38 @@
                 <div class="loading" id="batchLoading" style="display: none;">
                     <div class="spinner"></div>
                     <p>Processing your file... Matching controls from Tab 1 against Tab 2...</p>
+                </div>
+
+                <!-- Results Table Section -->
+                <div id="resultsSection" style="display: none; margin-top: 40px;">
+                    <div class="section-title" style="margin-bottom: 20px;">
+                        📋 Matched Results
+                    </div>
+                    <div style="overflow-x: auto; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+                        <table id="resultsTable" style="width: 100%; border-collapse: collapse; font-size: 0.95em;">
+                            <thead>
+                                <tr style="background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%); color: white;">
+                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark); min-width: 350px;">Change Request</th>
+                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Match Rank</th>
+                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Control ID</th>
+                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Control Name</th>
+                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Matched Control Description</th>
+                                    <th style="padding: 15px 12px; text-align: center; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Similarity Score</th>
+                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark); min-width: 300px;">Why Matched</th>
+                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Control Owner</th>
+                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Risk Category</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTableBody">
+                                <!-- Results will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 20px; text-align: right;">
+                        <button class="batch-btn" onclick="downloadResultsFile()" id="downloadBtn" style="display: none;">
+                            📥 Download Excel File
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -628,30 +705,34 @@
                     return response.json().then(data => {
                         if (data.error) {
                             showAlert(`Error: ${data.error}`, true, 'error');
+                            document.getElementById('resultsSection').style.display = 'none';
                             return;
                         }
                         
-                        if (data.success && data.download_url) {
-                            // Automatically download the file
-                            const a = document.createElement('a');
-                            a.href = data.download_url;
-                            a.download = data.filename || 'matched_controls.xlsx';
-                            document.body.appendChild(a);
-                            a.click();
-                            document.body.removeChild(a);
-                            showAlert(data.message || 'File processed and downloaded successfully!', true, 'success');
+                        if (data.success) {
+                            // Store download URL for later use
+                            window.lastDownloadUrl = data.download_url;
+                            window.lastFilename = data.filename || 'matched_controls.xlsx';
                             
-                            // Clear file selection after successful download
-                            batchFileInput.value = '';
-                            batchFile = null;
-                            batchFileName.textContent = '-';
-                            batchFileName.style.display = 'none';
-                            batchProcessBtn.disabled = true;
+                            // Display results in table
+                            displayResultsTable(data.results || []);
+                            
+                            // Show results section and download button
+                            document.getElementById('resultsSection').style.display = 'block';
+                            document.getElementById('downloadBtn').style.display = 'inline-block';
+                            
+                            showAlert(data.message || 'File processed successfully!', true, 'success');
+                            
+                            // Scroll to results
+                            setTimeout(() => {
+                                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            }, 100);
                         }
                     });
                 } else {
                     return response.json().then(errorData => {
                         showAlert(errorData.error || 'Batch processing failed.', true, 'error');
+                        document.getElementById('resultsSection').style.display = 'none';
                     });
                 }
             })
@@ -660,6 +741,136 @@
                 batchProcessBtn.disabled = false;
                 showAlert(`Error: ${error.message}`, true, 'error');
             });
+        }
+
+        function displayResultsTable(results) {
+            const tbody = document.getElementById('resultsTableBody');
+            tbody.innerHTML = '';
+            
+            if (!results || results.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="padding: 40px; text-align: center; color: #666;">No results found</td></tr>';
+                return;
+            }
+            
+            // Group results by change request description
+            const grouped = {};
+            results.forEach(row => {
+                const changeDesc = row['Input_Change_Description'] || 'Unknown Change Request';
+                if (!grouped[changeDesc]) {
+                    grouped[changeDesc] = [];
+                }
+                grouped[changeDesc].push(row);
+            });
+            
+            // Display each group
+            Object.keys(grouped).forEach((changeDesc, groupIdx) => {
+                const matches = grouped[changeDesc];
+                
+                matches.forEach((row, matchIdx) => {
+                    const tr = document.createElement('tr');
+                    tr.style.borderBottom = '1px solid #e8e8e8';
+                    if (matchIdx === 0) {
+                        tr.style.borderTop = '2px solid #ddd';
+                    }
+                    
+                    // Highlight top match
+                    const isTopMatch = row['Match_Rank'] === '1' || row['Match_Rank'] === 1;
+                    if (isTopMatch) {
+                        tr.style.backgroundColor = '#f0f7ff';
+                        tr.style.fontWeight = '500';
+                    }
+                    
+                    // Change Request (only show in first row of group)
+                    if (matchIdx === 0) {
+                        const changeRequestCell = document.createElement('td');
+                        changeRequestCell.style.padding = '15px 12px';
+                        changeRequestCell.style.verticalAlign = 'top';
+                        changeRequestCell.textContent = changeDesc; // Show full text without truncation
+                        changeRequestCell.setAttribute('rowspan', matches.length);
+                        changeRequestCell.style.fontWeight = '500';
+                        changeRequestCell.style.maxWidth = '400px';
+                        changeRequestCell.style.wordWrap = 'break-word';
+                        changeRequestCell.style.whiteSpace = 'normal';
+                        tr.appendChild(changeRequestCell);
+                    }
+                    
+                    // Match Rank
+                    const rankCell = document.createElement('td');
+                    rankCell.style.padding = '15px 12px';
+                    rankCell.style.textAlign = 'center';
+                    rankCell.innerHTML = `<span style="display: inline-block; background: ${isTopMatch ? 'var(--primary-blue)' : '#e0e0e0'}; color: ${isTopMatch ? 'white' : '#333'}; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.9em;">${row['Match_Rank'] || '-'}</span>`;
+                    tr.appendChild(rankCell);
+                    
+                    // Control ID
+                    const controlIdCell = document.createElement('td');
+                    controlIdCell.style.padding = '15px 12px';
+                    controlIdCell.textContent = row['Match_Control ID'] || row['Match_Control ID '] || '-';
+                    tr.appendChild(controlIdCell);
+                    
+                    // Control Name
+                    const controlNameCell = document.createElement('td');
+                    controlNameCell.style.padding = '15px 12px';
+                    controlNameCell.textContent = (row['Match_Control Name'] || row['Match_Control Name '] || '-').substring(0, 50);
+                    if ((row['Match_Control Name'] || row['Match_Control Name '] || '').length > 50) {
+                        controlNameCell.textContent += '...';
+                    }
+                    tr.appendChild(controlNameCell);
+                    
+                    // Matched Control Description
+                    const descCell = document.createElement('td');
+                    descCell.style.padding = '15px 12px';
+                    descCell.style.maxWidth = '350px';
+                    const matchedDesc = row['Match_Control Description'] || row['Match_Control Description '] || '-';
+                    descCell.textContent = matchedDesc; // Show full text
+                    descCell.style.wordWrap = 'break-word';
+                    descCell.style.whiteSpace = 'normal';
+                    tr.appendChild(descCell);
+                    
+                    // Similarity Score
+                    const scoreCell = document.createElement('td');
+                    scoreCell.style.padding = '15px 12px';
+                    scoreCell.style.textAlign = 'center';
+                    const score = parseFloat(row['Similarity_Score'] || 0);
+                    const percentage = row['Similarity_Percentage'] || (score * 100).toFixed(2) + '%';
+                    scoreCell.innerHTML = `<span style="display: inline-block; background: ${score >= 0.7 ? '#4caf50' : score >= 0.5 ? '#ff9800' : '#f44336'}; color: white; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9em;">${percentage}</span>`;
+                    tr.appendChild(scoreCell);
+                    
+                    // Why Matched
+                    const whyCell = document.createElement('td');
+                    whyCell.style.padding = '15px 12px';
+                    whyCell.style.maxWidth = '350px';
+                    whyCell.innerHTML = `<span style="font-size: 0.9em; line-height: 1.5; color: #555;">${row['Match_Explanation'] || '-'}</span>`;
+                    tr.appendChild(whyCell);
+                    
+                    // Control Owner
+                    const ownerCell = document.createElement('td');
+                    ownerCell.style.padding = '15px 12px';
+                    ownerCell.textContent = row['Match_Control Owner'] || row['Match_Control Owner '] || '-';
+                    tr.appendChild(ownerCell);
+                    
+                    // Risk Category
+                    const riskCatCell = document.createElement('td');
+                    riskCatCell.style.padding = '15px 12px';
+                    riskCatCell.textContent = row['Match_Risk Category'] || row['Match_Risk Category '] || '-';
+                    tr.appendChild(riskCatCell);
+                    
+                    tbody.appendChild(tr);
+                });
+            });
+        }
+
+        function downloadResultsFile() {
+            if (!window.lastDownloadUrl) {
+                showAlert('No file available for download', true, 'error');
+                return;
+            }
+            
+            const a = document.createElement('a');
+            a.href = window.lastDownloadUrl;
+            a.download = window.lastFilename || 'matched_controls.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         }
     </script>
 </body>
