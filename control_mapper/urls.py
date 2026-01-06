@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import batch_views
 
 urlpatterns = [
     path('', views.index, name='index'),
@@ -7,5 +8,7 @@ urlpatterns = [
     path('api/match/', views.find_match, name='find_match'),
     path('api/files/', views.list_files, name='list_files'),
     path('api/files/<int:file_id>/', views.get_file_info, name='get_file_info'),
+    path('api/batch-process/', batch_views.batch_process_file, name='batch_process_file'),
+    path('api/batch-download/<str:file_id>/', batch_views.batch_download_file, name='batch_download_file'),
 ]
 

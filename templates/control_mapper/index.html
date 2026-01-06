@@ -388,6 +388,73 @@
             margin-bottom: 20px;
             opacity: 0.5;
         }
+
+        .batch-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 40px;
+            border-top: 3px solid var(--primary-blue);
+        }
+
+        .batch-section-title {
+            font-size: 1.8em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-blue);
+        }
+
+        .batch-section-subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 1em;
+        }
+
+        .batch-upload-area {
+            border: 2px dashed var(--primary-blue-lighter);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            background: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .batch-upload-area:hover {
+            border-color: var(--primary-blue);
+            background: var(--primary-blue-lightest);
+        }
+
+        .batch-upload-area.dragover {
+            border-color: var(--primary-blue);
+            background: #c0dff5;
+        }
+
+        .batch-btn {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 8px;
+            font-size: 1.05em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 12px rgba(74, 144, 226, 0.25);
+            display: inline-block;
+        }
+
+        .batch-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 16px rgba(74, 144, 226, 0.35);
+        }
+
+        .batch-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
     </style>
 </head>
 <body>
@@ -420,232 +487,41 @@
             <!-- Alert Messages -->
             <div id="alert" class="alert"></div>
 
-            <!-- Step 1: File Upload -->
-            <div class="section">
-                <div class="section-title">Step 1: Upload Control Inventory File</div>
-                <div class="upload-area" id="uploadArea">
+            <!-- Batch Processing Section -->
+            <div class="batch-section">
+                <div class="batch-section-title">📊 Batch Processing - Change Request Matching</div>
+                <div class="batch-section-subtitle">
+                    Upload your Excel file with Tab 1 (Change Request Summary) and Tab 2 (Risk Taxonomy). 
+                    The system will match Control Descriptions from Tab 1 against Tab 2 (Column L) and show top 5 matches.
+                </div>
+                
+                <div class="batch-upload-area" id="batchUploadArea">
                     <div class="upload-icon">📁</div>
-                    <h3>Drag & Drop your Excel/CSV file here</h3>
-                    <p style="margin: 15px 0; color: #666;">or click to browse</p>
-                    <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls,.csv">
-                    <button class="btn" onclick="document.getElementById('fileInput').click()">
-                        Choose File
+                    <h3 style="margin: 15px 0 10px 0;">Drag & Drop your Excel file here</h3>
+                    <p style="margin: 10px 0 20px 0; color: #666;">or click to browse</p>
+                    <input type="file" id="batchFileInput" class="file-input" accept=".xlsx,.xls">
+                    <button class="batch-btn" onclick="document.getElementById('batchFileInput').click()">
+                        Choose Excel File
+                    </button>
+                    <p id="batchFileName" style="margin-top: 15px; color: var(--primary-blue); font-weight: 500; display: none;"></p>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="batch-btn" id="batchProcessBtn" onclick="processBatchFile()" disabled>
+                        🔍 Find Best Match Controls
                     </button>
                 </div>
 
-                <div class="config-options" id="configOptions" style="display: none;">
-                    <div class="form-group">
-                        <label for="sheetName">Sheet Name (for Excel files)</label>
-                        <input type="text" id="sheetName" value="Tab 2 - Risk Taxonomy" placeholder="Tab 2 - Risk Taxonomy">
-                        <small style="color: #666; font-size: 0.9em;">Leave blank to auto-detect, or enter exact sheet name (e.g., "Tab 2 - Risk Taxonomy")</small>
-                    </div>
-                </div>
-
-                <div class="file-info" id="fileInfo">
-                    <div class="file-info-item">
-                        <span class="file-info-label">File Name:</span>
-                        <span id="fileName">-</span>
-                    </div>
-                    <div class="file-info-item">
-                        <span class="file-info-label">Controls Loaded:</span>
-                        <span id="rowCount">-</span>
-                    </div>
-                    <div class="file-info-item">
-                        <span class="file-info-label">Status:</span>
-                        <span id="fileStatus">-</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 2: Control Description Input -->
-            <div class="section">
-                <div class="section-title">Step 2: Enter Control Description</div>
-                <div class="form-group">
-                    <label for="controlDescription">Control Description to Match</label>
-                    <textarea 
-                        id="controlDescription" 
-                        placeholder="Paste the control description you want to match here..."
-                    ></textarea>
-                </div>
-                <button class="btn" id="matchBtn" onclick="findMatch()" disabled>
-                    🔍 Find Best Match
-                </button>
-            </div>
-
-            <!-- Loading Indicator -->
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                <p>Processing your request...</p>
-            </div>
-
-            <!-- Step 3: Results -->
-            <div class="section">
-                <div class="section-title">Step 3: Matching Results</div>
-                <div class="matches-container" id="matchesContainer">
-                    <div id="matchesList"></div>
+                <div class="loading" id="batchLoading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Processing your file... Matching controls from Tab 1 against Tab 2...</p>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        let currentFileId = null;
-
-        // File upload handling
-        const uploadArea = document.getElementById('uploadArea');
-        const fileInput = document.getElementById('fileInput');
-        const configOptions = document.getElementById('configOptions');
-        const fileInfo = document.getElementById('fileInfo');
-        const matchBtn = document.getElementById('matchBtn');
-
-        // Drag and drop
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadArea.classList.add('dragover');
-        });
-
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('dragover');
-        });
-
-        uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('dragover');
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                handleFileUpload(files[0]);
-            }
-        });
-
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                handleFileUpload(e.target.files[0]);
-            }
-        });
-
-        function handleFileUpload(file) {
-            const formData = new FormData();
-            formData.append('file', file);
-            const sheetName = document.getElementById('sheetName').value.trim();
-            if (sheetName) {
-                formData.append('sheet_name', sheetName);
-            }
-
-            showLoading(true);
-            showAlert('', false);
-
-            fetch('/api/upload/', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken')
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                showLoading(false);
-                if (data.success) {
-                    currentFileId = data.file_id;
-                    document.getElementById('fileName').textContent = data.file_name;
-                    document.getElementById('rowCount').textContent = data.row_count;
-                    document.getElementById('fileStatus').textContent = '✓ Loaded Successfully';
-                    fileInfo.classList.add('active');
-                    configOptions.style.display = 'none';
-                    matchBtn.disabled = false;
-                    showAlert(data.message, true, 'success');
-                } else {
-                    let errorMsg = data.error || 'Upload failed';
-                    if (data.available_sheets) {
-                        errorMsg += '\nAvailable sheets: ' + data.available_sheets.join(', ');
-                    }
-                    showAlert(errorMsg, true, 'error');
-                }
-            })
-            .catch(error => {
-                showLoading(false);
-                showAlert('Error: ' + error.message, true, 'error');
-            });
-        }
-
-        function findMatch() {
-            const description = document.getElementById('controlDescription').value.trim();
-            
-            if (!description) {
-                showAlert('Please enter a control description', true, 'error');
-                return;
-            }
-
-            if (!currentFileId) {
-                showAlert('Please upload a control file first', true, 'error');
-                return;
-            }
-
-            showLoading(true);
-            showAlert('', false);
-
-            fetch('/api/match/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: JSON.stringify({
-                    file_id: currentFileId,
-                    description: description,
-                    top_n: 5
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                showLoading(false);
-                if (data.error) {
-                    showAlert(data.error, true, 'error');
-                } else {
-                    displayMatches(data.matches, data.best_match);
-                    showAlert(`Found ${data.matches.length} match(es)`, true, 'success');
-                }
-            })
-            .catch(error => {
-                showLoading(false);
-                showAlert('Error: ' + error.message, true, 'error');
-            });
-        }
-
-        function displayMatches(matches, bestMatch) {
-            const container = document.getElementById('matchesContainer');
-            const list = document.getElementById('matchesList');
-            
-            if (!matches || matches.length === 0) {
-                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><p>No matches found above similarity threshold</p></div>';
-                container.classList.add('active');
-                return;
-            }
-
-            list.innerHTML = matches.map((match, index) => {
-                const isBest = index === 0;
-                return `
-                    <div class="match-card ${isBest ? 'best-match' : ''}">
-                        <div class="match-header">
-                            <div class="match-score">${match.match_percentage}</div>
-                            ${isBest ? '<span class="match-badge">BEST MATCH</span>' : ''}
-                        </div>
-                        <div class="match-id">Control ID: ${match.control_id}</div>
-                        <div class="match-title">${match.control_name || 'Untitled Control'}</div>
-                        <div class="match-description">${match.description}</div>
-                    </div>
-                `;
-            }).join('');
-
-            container.classList.add('active');
-            
-            // Scroll to results
-            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-
-        function showLoading(show) {
-            document.getElementById('loading').classList.toggle('active', show);
-        }
-
+        // Utility functions
         function showAlert(message, show, type = 'info') {
             const alert = document.getElementById('alert');
             alert.textContent = message;
@@ -674,17 +550,117 @@
             return cookieValue;
         }
 
-        // Show config options when file is selected
-        fileInput.addEventListener('change', () => {
-            if (fileInput.files.length > 0) {
-                const fileName = fileInput.files[0].name;
-                if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
-                    configOptions.style.display = 'block';
+        // Batch Processing
+        const batchUploadArea = document.getElementById('batchUploadArea');
+        const batchFileInput = document.getElementById('batchFileInput');
+        const batchProcessBtn = document.getElementById('batchProcessBtn');
+        const batchFileName = document.getElementById('batchFileName');
+        const batchLoading = document.getElementById('batchLoading');
+
+        let batchFile = null;
+
+        // Batch drag and drop
+        batchUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            batchUploadArea.classList.add('dragover');
+        });
+
+        batchUploadArea.addEventListener('dragleave', () => {
+            batchUploadArea.classList.remove('dragover');
+        });
+
+        batchUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            batchUploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && (files[0].name.endsWith('.xlsx') || files[0].name.endsWith('.xls'))) {
+                batchFileInput.files = files;
+                handleBatchFileSelect(files[0]);
+            } else {
+                showAlert('Please select an Excel file (.xlsx or .xls)', true, 'error');
+            }
+        });
+
+        batchFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
+                    handleBatchFileSelect(file);
                 } else {
-                    configOptions.style.display = 'none';
+                    showAlert('Please select an Excel file (.xlsx or .xls)', true, 'error');
+                    batchFileInput.value = '';
                 }
             }
         });
+
+        function handleBatchFileSelect(file) {
+            batchFile = file;
+            batchFileName.textContent = `Selected: ${file.name}`;
+            batchFileName.style.display = 'block';
+            batchProcessBtn.disabled = false;
+        }
+
+        function processBatchFile() {
+            if (!batchFile) {
+                showAlert('Please select an Excel file first', true, 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', batchFile);
+
+            batchLoading.style.display = 'block';
+            batchProcessBtn.disabled = true;
+            showAlert('', false);
+
+            fetch('/api/batch-process/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => {
+                batchLoading.style.display = 'none';
+                batchProcessBtn.disabled = false;
+                
+                if (response.ok) {
+                    return response.json().then(data => {
+                        if (data.error) {
+                            showAlert(`Error: ${data.error}`, true, 'error');
+                            return;
+                        }
+                        
+                        if (data.success && data.download_url) {
+                            // Automatically download the file
+                            const a = document.createElement('a');
+                            a.href = data.download_url;
+                            a.download = data.filename || 'matched_controls.xlsx';
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            showAlert(data.message || 'File processed and downloaded successfully!', true, 'success');
+                            
+                            // Clear file selection after successful download
+                            batchFileInput.value = '';
+                            batchFile = null;
+                            batchFileName.textContent = '-';
+                            batchFileName.style.display = 'none';
+                            batchProcessBtn.disabled = true;
+                        }
+                    });
+                } else {
+                    return response.json().then(errorData => {
+                        showAlert(errorData.error || 'Batch processing failed.', true, 'error');
+                    });
+                }
+            })
+            .catch(error => {
+                batchLoading.style.display = 'none';
+                batchProcessBtn.disabled = false;
+                showAlert(`Error: ${error.message}`, true, 'error');
+            });
+        }
     </script>
 </body>
 </html>
