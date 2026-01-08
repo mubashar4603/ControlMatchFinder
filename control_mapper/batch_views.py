@@ -19,7 +19,7 @@ from .batch_processor import BatchControlMatcher
 @require_http_methods(["POST"])
 def batch_process_file(request):
     """
-    Batch process Excel file: Match Tab 1 against Tab 2, output to Tab 4
+    Batch process Excel file: Match Tab 4 (Column F) against Tab 2 (Column L), output to "Controls Matched"
     Returns JSON with results data and file download info
     """
     temp_dir = None

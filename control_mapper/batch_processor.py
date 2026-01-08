@@ -1,9 +1,9 @@
 """
-Batch processing service for matching controls from Tab 1 against Tab 2
-and outputting results to Tab 4:
-1. Read change descriptions from Tab 1 (Change Request Summary)
-2. Match against Tab 2, column L (Control Description)
-3. Output top 3 matches to Tab 4 (Control Inventory) with:
+Batch processing service for matching controls from Tab 4 against Tab 2
+and outputting results to "Controls Matched":
+1. Read control descriptions from Tab 4, Column F (Control Inventory)
+2. Match against Tab 2, column L (Control Description in Risk Taxonomy)
+3. Output top 3 matches to "Controls Matched" sheet with:
    - All data points from Tab 2 (Control ID, Control Name, etc.)
    - Similarity scores
    - Explanation of why each match was selected (using NLP)
@@ -25,9 +25,9 @@ class BatchControlMatcher:
     def process_excel_file(self, file_path: str, output_path: str = None) -> str:
         """
         Process Excel file:
-        1. Read change descriptions from Tab 1 (Change Request Summary)
+        1. Read control descriptions from Tab 4, Column F (Control Inventory)
         2. Match against Tab 2, column L (Control Description in Risk Taxonomy)
-        3. Output top 3 matches to Tab 4 (Control Inventory) with:
+        3. Output top 3 matches to "Controls Matched" sheet with:
            - All data points from matched controls (Tab 2)
            - Similarity scores
            - Explanation of why each match was selected
@@ -46,18 +46,18 @@ class BatchControlMatcher:
         wb = load_workbook(file_path)
         available_sheets = wb.sheetnames
         
-        # Find Tab 1 sheet name (Change Request Summary - contains change descriptions)
-        tab1_sheet_name = self._find_sheet_name(available_sheets, [
-            'Tab 1 - Change Request Summary',
-            'Tab 1',
-            'Change Request Summary',
-            'Change Request'
+        # Find Tab 4 sheet name (Control Inventory - contains control descriptions in Column F)
+        tab4_sheet_name = self._find_sheet_name(available_sheets, [
+            'Tab 4 - Control Inventory',
+            'Tab 4',
+            'Control Inventory',
+            'Tab 4- Control Inventory'
         ])
         
-        if not tab1_sheet_name:
+        if not tab4_sheet_name:
             raise ValueError(
-                f"Could not find Tab 1 sheet. Available sheets: {', '.join(available_sheets)}. "
-                f"Looking for: 'Tab 1 - Change Request Summary'"
+                f"Could not find Tab 4 sheet. Available sheets: {', '.join(available_sheets)}. "
+                f"Looking for: 'Tab 4 - Control Inventory'"
             )
         
         # Find Tab 2 sheet name (Risk Taxonomy - contains existing controls in column L)
@@ -82,10 +82,10 @@ class BatchControlMatcher:
         else:
             ws_output = wb.create_sheet(controls_matched_sheet_name)
         
-        # Load Tab 1 - contains change descriptions
-        df_tab1_raw = pd.read_excel(file_path, sheet_name=tab1_sheet_name, 
-                                   header=None, engine='openpyxl')
-        df_tab1_raw = df_tab1_raw.dropna(how='all')
+        # Load Tab 4 - contains control descriptions in Column F
+        df_tab4 = pd.read_excel(file_path, sheet_name=tab4_sheet_name, 
+                                header=1, engine='openpyxl')  # Skip first row, row 2 is header
+        df_tab4 = df_tab4.dropna(how='all')
         
         # Load Tab 2 - contains existing control inventory with Control Descriptions in column L
         df_tab2 = pd.read_excel(file_path, sheet_name=tab2_sheet_name, 
@@ -98,11 +98,11 @@ class BatchControlMatcher:
         if not tab2_desc_col:
             raise ValueError("Could not find 'Control Description' column in Tab 2 (column L)")
         
-        # Extract change descriptions from Tab 1
-        tab1_descriptions = self._extract_tab1_descriptions(df_tab1_raw)
+        # Extract control descriptions from Tab 4, Column F
+        tab4_descriptions = self._extract_tab4_descriptions(df_tab4)
         
-        if not tab1_descriptions:
-            raise ValueError("Could not find change descriptions in Tab 1")
+        if not tab4_descriptions:
+            raise ValueError("Could not find control descriptions in Tab 4, Column F")
         
         # Prepare Tab 2 for matching
         self.matcher.control_data = df_tab2.copy()
@@ -121,20 +121,20 @@ class BatchControlMatcher:
         
         self.matcher.vectorized_controls = self.matcher.vectorizer.fit_transform(valid_descriptions)
         
-        # Process each change description from Tab 1
+        # Process each control description from Tab 4, Column F
         all_results = []
         processed_count = 0
         skipped_count = 0
         
-        for tab1_desc, tab1_context in tab1_descriptions:
-            if not tab1_desc or len(tab1_desc.strip()) < 10:
+        for tab4_desc, tab4_context in tab4_descriptions:
+            if not tab4_desc or len(tab4_desc.strip()) < 10:
                 skipped_count += 1
                 continue
             
             processed_count += 1
             
             # Find top 3 matches
-            matches = self.matcher.find_best_match(tab1_desc, top_n=3)
+            matches = self.matcher.find_best_match(tab4_desc, top_n=3)
             
             if not matches:
                 skipped_count += 1
@@ -148,20 +148,20 @@ class BatchControlMatcher:
                     continue
                 
                 # Generate explanation for why this match was selected
-                explanation = self._generate_match_explanation(tab1_desc, match, matched_row[tab2_desc_col])
+                explanation = self._generate_match_explanation(tab4_desc, match, matched_row[tab2_desc_col])
                 
                 # Build result row with all Tab 2 data points
                 result_row = {
-                    'Input_Change_Description': tab1_desc,
+                    'Input_Change_Description': tab4_desc,
                     'Match_Rank': match_rank,
                     'Similarity_Score': match['similarity_score'],
                     'Similarity_Percentage': match['match_percentage'],
                     'Match_Explanation': explanation,
                 }
                 
-                # Add Tab 1 context if available
-                if tab1_context:
-                    for key, val in tab1_context.items():
+                # Add Tab 4 context if available
+                if tab4_context:
+                    for key, val in tab4_context.items():
                         if pd.notna(val) and str(val).strip():
                             result_row[f'Input_{key}'] = str(val).strip()
                 
@@ -177,10 +177,10 @@ class BatchControlMatcher:
         if not all_results:
             error_msg = (
                 f"No matches found. "
-                f"Found {len(tab1_descriptions)} change descriptions in Tab 1, "
+                f"Found {len(tab4_descriptions)} control descriptions in Tab 4, Column F, "
                 f"processed {processed_count}, skipped {skipped_count}. "
                 f"Found {len(valid_descriptions)} valid descriptions in Tab 2. "
-                f"Please check that Tab 1 contains change descriptions and Tab 2 contains matching controls."
+                f"Please check that Tab 4 contains control descriptions in Column F and Tab 2 contains matching controls."
             )
             raise ValueError(error_msg)
         
@@ -234,134 +234,94 @@ class BatchControlMatcher:
                 return df.columns[idx]
         return None
     
-    def _extract_tab1_descriptions(self, df: pd.DataFrame) -> List[Tuple[str, Dict]]:
+    def _extract_tab4_descriptions(self, df_tab4: pd.DataFrame) -> List[Tuple[str, Dict]]:
         """
-        Extract control descriptions from Tab 1
-        Tab 1 structure: Try multiple columns to find descriptions
+        Extract control descriptions from Tab 4, Column F
+        Column F is index 5 (0-based: A=0, B=1, C=2, D=3, E=4, F=5)
         Returns list of (description, context_dict) tuples
         """
         descriptions = []
         
-        # Try to find description column by looking for headers first
-        desc_col_idx = None
-        header_row_idx = None
+        # Column F is index 5 (0-based)
+        column_f_idx = 5
         
-        # Look for header row (first non-empty row)
-        for idx in range(min(10, len(df))):  # Check first 10 rows
-            row = df.iloc[idx]
-            row_values = [str(v).strip().lower() if pd.notna(v) else '' for v in row.values]
-            
-            # Look for "description" or "control description" in any column
-            for col_idx, val in enumerate(row_values):
-                if 'description' in val or 'control description' in val:
-                    desc_col_idx = col_idx
-                    header_row_idx = idx
+        # Check if we have enough columns
+        if len(df_tab4.columns) <= column_f_idx:
+            # Try to find column F by name (in case headers are shifted)
+            for col_idx, col_name in enumerate(df_tab4.columns):
+                col_str = str(col_name).strip()
+                # Check if this might be Column F by checking if it's the 6th column
+                # or if it contains "description" and is around position F
+                if col_idx == column_f_idx or (col_idx >= 4 and col_idx <= 6 and 'description' in col_str.lower()):
+                    column_f_idx = col_idx
                     break
-            
-            if desc_col_idx is not None:
-                break
         
-        # If no header found, try common column indices (E=4, D=3, F=5)
-        if desc_col_idx is None:
-            # Check column E (index 4) first
-            for col_idx in [4, 3, 5, 6, 2]:
-                if col_idx < len(df.columns):
-                    # Sample a few rows to see if this column has descriptive text
-                    sample_texts = []
-                    for idx in range(min(20, len(df))):
-                        val = df.iloc[idx, col_idx]
-                        if pd.notna(val):
-                            val_str = str(val).strip()
-                            if len(val_str) > 30:  # Likely a description
-                                sample_texts.append(val_str)
-                    
-                    # If we found several long texts, this is likely the description column
-                    if len(sample_texts) >= 2:
-                        desc_col_idx = col_idx
-                        header_row_idx = 0  # Assume first row or no header
-                        break
+        # If still not found, use index 5 if available, otherwise use the last column that might contain descriptions
+        if len(df_tab4.columns) <= column_f_idx:
+            # Fallback: try to find a column with "description" in the name
+            for col_idx, col_name in enumerate(df_tab4.columns):
+                col_str = str(col_name).strip().lower()
+                if 'description' in col_str or 'control description' in col_str:
+                    column_f_idx = col_idx
+                    break
+            else:
+                # Last resort: use column index 5 if available, otherwise return empty
+                if len(df_tab4.columns) > 5:
+                    column_f_idx = 5
+                else:
+                    return []  # Column F not available
         
-        if desc_col_idx is None:
-            # Last resort: try all columns and find one with longest average text
-            best_col = None
-            best_avg_length = 0
-            
-            for col_idx in range(len(df.columns)):
-                lengths = []
-                for idx in range(min(50, len(df))):
-                    val = df.iloc[idx, col_idx]
-                    if pd.notna(val):
-                        lengths.append(len(str(val).strip()))
-                
-                if lengths:
-                    avg_length = sum(lengths) / len(lengths)
-                    if avg_length > best_avg_length and avg_length > 30:
-                        best_avg_length = avg_length
-                        best_col = col_idx
-            
-            if best_col is not None:
-                desc_col_idx = best_col
-                header_row_idx = 0
+        # Get the column name for Column F
+        desc_col_name = df_tab4.columns[column_f_idx]
         
-        if desc_col_idx is None:
-            return []  # Could not determine description column
-        
-        # Extract descriptions starting after header row
-        start_idx = header_row_idx + 1 if header_row_idx is not None else 0
-        
-        for idx in range(start_idx, len(df)):
-            row = df.iloc[idx]
-            
-            if desc_col_idx >= len(row.values):
+        # Extract descriptions from Column F, skipping header row (already skipped by header=1)
+        for idx, row in df_tab4.iterrows():
+            if desc_col_name not in row.index:
                 continue
                 
-            desc_val = row.values[desc_col_idx]
+            desc_val = row[desc_col_name]
             if pd.notna(desc_val):
                 desc_str = str(desc_val).strip()
                 
                 # Skip if it's clearly a header or very short
-                # Reduced minimum length from 20 to 10 to catch more descriptions
                 if len(desc_str) < 10:
                     continue
                     
                 # Skip common header text
                 desc_lower = desc_str.lower()
-                skip_keywords = ['description', 'control description', 'change id', 'change title', 
-                                'product', 'impacted processes', 'change request', 'tab 1']
+                skip_keywords = ['description', 'control description', 'control id', 'control name', 
+                                'product', 'operational process', 'tab 4']
                 if any(keyword in desc_lower and len(desc_str) < 50 for keyword in skip_keywords):
                     continue
                 
-                # Get context from the row (Change ID, Change Title, etc.)
+                # Get context from other columns in the same row
                 context = {}
                 
-                # Try to find Change ID in column B (index 1) or A (index 0)
-                for ctx_col_idx in [1, 0, 2]:
-                    if ctx_col_idx < len(row.values):
-                        ctx_val = row.values[ctx_col_idx]
+                # Try to extract Control ID (typically in earlier columns)
+                for col_name in df_tab4.columns[:column_f_idx]:
+                    if col_name != desc_col_name and col_name in row.index:
+                        ctx_val = row[col_name]
                         if pd.notna(ctx_val):
                             ctx_str = str(ctx_val).strip()
-                            if ctx_str and len(ctx_str) < 50:  # IDs are usually short
-                                if 'Change_ID' not in context and ctx_str.lower() not in ['change id', 'change title']:
-                                    context['Change_ID'] = ctx_str
+                            # Control IDs are usually short
+                            if ctx_str and len(ctx_str) < 50 and ctx_str.lower() not in ['control id', 'control name']:
+                                if 'Control_ID' not in context:
+                                    context['Control_ID'] = ctx_str
                                     break
                 
-                # Try to find Change Title in nearby cells
-                for offset in [-1, 0, 1]:
-                    check_idx = idx + offset
-                    if 0 <= check_idx < len(df):
-                        check_row = df.iloc[check_idx]
-                        for ctx_col_idx in [1, 0, 2, 3]:
-                            if ctx_col_idx < len(check_row.values):
-                                ctx_val = check_row.values[ctx_col_idx]
-                                if pd.notna(ctx_val):
-                                    ctx_str = str(ctx_val).strip()
-                                    if ctx_str and 10 < len(ctx_str) < 100:
-                                        skip_words = ['change id', 'change title', 'product', 'description', 
-                                                     'impacted processes', 'tab 1', 'change request']
-                                        if not any(skip in ctx_str.lower() for skip in skip_words):
-                                            if 'Change_Title' not in context:
-                                                context['Change_Title'] = ctx_str
-                                                break
+                # Try to extract Control Name
+                for col_name in df_tab4.columns[:column_f_idx]:
+                    if col_name != desc_col_name and col_name in row.index:
+                        ctx_val = row[col_name]
+                        if pd.notna(ctx_val):
+                            ctx_str = str(ctx_val).strip()
+                            if ctx_str and 5 < len(ctx_str) < 100:
+                                skip_words = ['control id', 'control name', 'product', 'description', 
+                                             'operational process', 'tab 4']
+                                if not any(skip in ctx_str.lower() for skip in skip_words):
+                                    if 'Control_Name' not in context:
+                                        context['Control_Name'] = ctx_str
+                                        break
                 
                 descriptions.append((desc_str, context))
         
