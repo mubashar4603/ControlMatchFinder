@@ -139,9 +139,11 @@ class BatchControlMatcher:
             
             processed_count += 1
             
-            # Find top 3 matches
+            # Find top 3 matches (intelligent matching - returns matches down to 20-30% similarity)
             matches = self.matcher.find_best_match(tab4_desc, top_n=3)
             
+            # Only skip if no matches found at all (all matches below 20% similarity)
+            # The intelligent matcher will return matches down to 20-30% for analyst review
             if not matches:
                 skipped_count += 1
                 continue

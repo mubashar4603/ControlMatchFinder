@@ -1555,6 +1555,127 @@ class ControlMatcher:
         
         return round(total, 4)
     
+    def _build_match_info_dict(self, match_data: Dict, row: pd.Series, confidence_tier: str, confidence_label: str, include_full_dimensions: bool = True) -> Dict:
+        """
+        Build match information dictionary from match data.
+        Centralized method to avoid code duplication.
+        
+        Args:
+            match_data: Match data dictionary with scores and explanations
+            row: DataFrame row with control information
+            confidence_tier: Confidence tier (HIGH, REVIEW, LOW, VERY_LOW)
+            confidence_label: Human-readable confidence label
+            include_full_dimensions: Whether to include full dimension score details
+            
+        Returns:
+            Dictionary with match information
+        """
+        final_score = match_data['final_score']
+        dimension_scores = match_data['dimension_scores']
+        explanations = match_data['explanations']
+        
+        # Build base match info
+        match_info = {
+            'control_id': str(row.get('control_id', '')),
+            'control_name': str(row.get('control_name', '')),
+            'description': str(row.get('control_description', '')),
+            'similarity_score': float(final_score),
+            'match_percentage': f"{final_score * 100:.2f}%",
+            'confidence_tier': confidence_tier,
+            'confidence_label': confidence_label,
+            'control_record_id': match_data['control_record_id'],
+            'product': str(row.get('product', '')),
+            'risk_category': str(row.get('risk_category', '')),
+            'control_owner': str(row.get('control_owner', '')),
+            'control_type': str(row.get('control_type', '')),
+            'frequency': str(row.get('frequency', '')),
+            'weighted_score': float(match_data['weighted_score']),
+            'base_similarity': float(match_data['base_score']),
+            'match_explanation': self._generate_match_explanation(match_data),
+        }
+        
+        # Add dimension scores (full details or simplified)
+        if include_full_dimensions:
+            match_info['dimension_scores'] = {
+                'system': {
+                    'score': float(dimension_scores.get('system', 0.0)),
+                    'weight': self.WEIGHT_SYSTEM,
+                    'weighted_contribution': float(dimension_scores.get('system', 0.0) * self.WEIGHT_SYSTEM),
+                    'explanation': explanations.get('system', ''),
+                },
+                'control_purpose': {
+                    'score': float(dimension_scores.get('control_purpose', 0.0)),
+                    'weight': self.WEIGHT_CONTROL_PURPOSE,
+                    'weighted_contribution': float(dimension_scores.get('control_purpose', 0.0) * self.WEIGHT_CONTROL_PURPOSE),
+                    'explanation': explanations.get('control_purpose', ''),
+                },
+                'control_outcome': {
+                    'score': float(dimension_scores.get('control_outcome', 0.0)),
+                    'weight': self.WEIGHT_CONTROL_OUTCOME,
+                    'weighted_contribution': float(dimension_scores.get('control_outcome', 0.0) * self.WEIGHT_CONTROL_OUTCOME),
+                    'explanation': explanations.get('control_outcome', ''),
+                },
+                'lifecycle_stage': {
+                    'score': float(dimension_scores.get('lifecycle_stage', 0.0)),
+                    'weight': self.WEIGHT_LIFECYCLE_STAGE,
+                    'weighted_contribution': float(dimension_scores.get('lifecycle_stage', 0.0) * self.WEIGHT_LIFECYCLE_STAGE),
+                    'explanation': explanations.get('lifecycle_stage', ''),
+                },
+                'data_domain': {
+                    'score': float(dimension_scores.get('data_domain', 0.0)),
+                    'weight': self.WEIGHT_DATA_DOMAIN,
+                    'weighted_contribution': float(dimension_scores.get('data_domain', 0.0) * self.WEIGHT_DATA_DOMAIN),
+                    'explanation': explanations.get('data_domain', ''),
+                },
+                'activity': {
+                    'score': float(dimension_scores.get('activity', 0.0)),
+                    'weight': self.WEIGHT_ACTIVITY,
+                    'weighted_contribution': float(dimension_scores.get('activity', 0.0) * self.WEIGHT_ACTIVITY),
+                    'explanation': explanations.get('activity', ''),
+                },
+                'risk_domain': {
+                    'score': float(dimension_scores.get('risk_domain', 0.0)),
+                    'weight': self.WEIGHT_RISK_DOMAIN,
+                    'weighted_contribution': float(dimension_scores.get('risk_domain', 0.0) * self.WEIGHT_RISK_DOMAIN),
+                    'explanation': explanations.get('risk_domain', ''),
+                },
+                'frequency': {
+                    'score': float(dimension_scores.get('frequency', 0.0)),
+                    'weight': self.WEIGHT_FREQUENCY,
+                    'weighted_contribution': float(dimension_scores.get('frequency', 0.0) * self.WEIGHT_FREQUENCY),
+                    'explanation': explanations.get('frequency', ''),
+                },
+                'trigger_response': {
+                    'score': float(dimension_scores.get('trigger_response', 0.0)),
+                    'weight': self.WEIGHT_TRIGGER_RESPONSE,
+                    'weighted_contribution': float(dimension_scores.get('trigger_response', 0.0) * self.WEIGHT_TRIGGER_RESPONSE),
+                    'explanation': explanations.get('trigger_response', ''),
+                },
+                'evidence': {
+                    'score': float(dimension_scores.get('evidence', 0.0)),
+                    'weight': self.WEIGHT_EVIDENCE,
+                    'weighted_contribution': float(dimension_scores.get('evidence', 0.0) * self.WEIGHT_EVIDENCE),
+                    'explanation': explanations.get('evidence', ''),
+                },
+                'management_team': {
+                    'score': float(dimension_scores.get('management_team', 0.0)),
+                    'weight': 0.0,
+                    'weighted_contribution': 0.0,
+                    'explanation': explanations.get('management_team', ''),
+                },
+            }
+        else:
+            # Simplified dimension scores for additional matches
+            match_info['dimension_scores'] = {
+                'system': {'score': float(dimension_scores.get('system', 0.0))},
+                'control_purpose': {'score': float(dimension_scores.get('control_purpose', 0.0))},
+                'control_outcome': {'score': float(dimension_scores.get('control_outcome', 0.0))},
+                'lifecycle_stage': {'score': float(dimension_scores.get('lifecycle_stage', 0.0))},
+                'data_domain': {'score': float(dimension_scores.get('data_domain', 0.0))},
+            }
+        
+        return match_info
+    
     def find_best_match(self, input_description: str, top_n: int = 3) -> List[Dict]:
         """
         Find best matching controls using enhanced multi-dimensional weighted matching.
@@ -2016,8 +2137,10 @@ class ControlMatcher:
         # Sort by final score (descending)
         enhanced_scores.sort(key=lambda x: x['final_score'], reverse=True)
         
-        # Get top N matches
-        top_matches = enhanced_scores[:top_n]
+        # Get top N matches (ensure we get at least top 3 if available above threshold)
+        # Request more candidates to ensure we can return top 3 even after filtering
+        candidate_count = max(top_n * 2, 10)  # Get 2x candidates to ensure we have enough after filtering
+        top_matches = enhanced_scores[:candidate_count]
         
         # Log summary (only if logging enabled)
         if self.enable_logging:
@@ -2031,17 +2154,20 @@ class ControlMatcher:
                            f"Lifecycle: {best_match['dimension_scores'].get('lifecycle_stage', 0):.2f}, "
                            f"Data Domain: {best_match['dimension_scores'].get('data_domain', 0):.2f}")
         
-        # CONFIDENCE TIER FILTERING (as recommended in feedback)
+        # CONFIDENCE TIER FILTERING (intelligent matching)
         # >=85%: Lock match (high confidence)
         # 60-85%: Analyst review (moderate confidence)
-        # <60%: Auto-reject (low confidence - prevents false positives like 43%)
+        # 20-60%: Low confidence (still return for analyst review)
+        # <20%: Auto-reject (very low confidence - likely false positives)
         CONFIDENCE_TIER_HIGH = 0.85   # Lock match
         CONFIDENCE_TIER_REVIEW = 0.60  # Analyst review
-        CONFIDENCE_TIER_REJECT = 0.60  # Auto-reject below this
+        CONFIDENCE_TIER_LOW = 0.20    # Minimum acceptable similarity (20-30% range)
+        CONFIDENCE_TIER_REJECT = 0.20  # Auto-reject below this (only if ALL matches are below)
         
         # RANK 2 IMPROVEMENT: Stricter requirements when Rank 1 is perfect
-        RANK2_MIN_SIMILARITY = 0.70  # Rank 2 must be at least 70% (not 60%)
-        RANK2_MIN_PURPOSE_SCORE = 0.5  # Rank 2 must have some purpose alignment
+        # But allow lower scores if we need to return top 3 matches
+        RANK2_MIN_SIMILARITY = 0.20  # Lowered to allow more matches (was 0.70)
+        RANK2_MIN_PURPOSE_SCORE = 0.3  # Lowered threshold (was 0.5)
         
         matches = []
         
@@ -2064,32 +2190,48 @@ class ControlMatcher:
                     rank1_domain = self._classify_control_domain(rank1_row.get('control_description', ''))
                 rank1_risk_category = rank1_row.get('risk_category', '')
         
+        # Intelligent matching: Return at least top 3 matches if they exist above minimum threshold
+        # Only reject if ALL matches are below 20-30% similarity
+        matches = []
+        min_acceptable_score = CONFIDENCE_TIER_REJECT  # 20% minimum
+        
         for idx, match_data in enumerate(top_matches):
             final_score = match_data['final_score']
             
-            # Auto-reject: Scores below 60% are likely false positives
-            # This prevents matches like 43% (transaction processing vs authentication)
-            if final_score < CONFIDENCE_TIER_REJECT:
+            # Only reject if score is below absolute minimum (20%)
+            # This allows matches down to 20-30% to be returned for analyst review
+            if final_score < min_acceptable_score:
                 if self.enable_logging:
-                    logger.debug(f"Auto-rejected match with score {final_score:.2%} (below {CONFIDENCE_TIER_REJECT:.0%} threshold)")
+                    logger.debug(f"Rejected match with score {final_score:.2%} (below {min_acceptable_score:.0%} absolute minimum)")
                 continue
             
-            # RANK 2 IMPROVEMENT: When Rank 1 is perfect, enforce stricter requirements for Rank 2
+            # For Rank 2+ when Rank 1 is perfect, apply intelligent filtering
+            # But be more lenient to ensure we return top 3 matches
             if idx >= 1 and rank1_is_perfect:  # Rank 2 or lower
-                # Require higher minimum similarity for Rank 2
-                if final_score < RANK2_MIN_SIMILARITY:
-                    if self.enable_logging:
-                        logger.debug(f"Rank 2 rejected: Score {final_score:.2%} below minimum {RANK2_MIN_SIMILARITY:.0%} (Rank 1 is perfect)")
-                    continue
+                # Only apply stricter filtering if we already have good matches
+                # If we need to fill top 3, be more lenient
+                if len(matches) >= 2:
+                    # We already have 2 good matches, can be stricter for rank 3
+                    if final_score < 0.30:  # 30% minimum for rank 3 when rank 1 is perfect
+                        if self.enable_logging:
+                            logger.debug(f"Rank {idx+1} rejected: Score {final_score:.2%} below 30% (Rank 1 is perfect and we have 2 matches)")
+                        continue
+                else:
+                    # We need more matches, be more lenient
+                    if final_score < RANK2_MIN_SIMILARITY:
+                        if self.enable_logging:
+                            logger.debug(f"Rank {idx+1} rejected: Score {final_score:.2%} below minimum {RANK2_MIN_SIMILARITY:.0%}")
+                        continue
                 
-                # Require purpose alignment for Rank 2
+                # Purpose alignment check - more lenient
                 purpose_score = match_data['dimension_scores'].get('control_purpose', 0.0)
-                if purpose_score < RANK2_MIN_PURPOSE_SCORE:
+                if purpose_score < RANK2_MIN_PURPOSE_SCORE and len(matches) >= 2:
+                    # Only reject on purpose if we already have 2 matches
                     if self.enable_logging:
-                        logger.debug(f"Rank 2 rejected: Purpose score {purpose_score:.2f} below minimum {RANK2_MIN_PURPOSE_SCORE:.2f}")
+                        logger.debug(f"Rank {idx+1} rejected: Purpose score {purpose_score:.2f} below minimum {RANK2_MIN_PURPOSE_SCORE:.2f}")
                     continue
                 
-                # Require domain alignment: Rank 2 must be in same domain OR have same purpose
+                # Domain/purpose alignment - more lenient when we need matches
                 row = match_data['row']
                 rank2_domain = self._classify_control_domain(row.get('control_description', ''))
                 rank2_attrs = row.get('extracted_attributes', {})
@@ -2101,26 +2243,24 @@ class ControlMatcher:
                 domain_match = (rank2_domain == rank1_domain and rank1_domain != 'unknown')
                 purpose_match = bool(rank1_purpose and rank2_purpose and rank1_purpose.intersection(rank2_purpose))
                 
-                # If neither domain nor purpose aligns, reject Rank 2
-                if not domain_match and not purpose_match:
+                # Only reject on domain/purpose mismatch if we already have 2+ matches
+                if not domain_match and not purpose_match and len(matches) >= 2:
                     if self.enable_logging:
-                        logger.debug(f"Rank 2 rejected: No domain/purpose alignment (Rank 1 domain: {rank1_domain}, Rank 2 domain: {rank2_domain})")
+                        logger.debug(f"Rank {idx+1} rejected: No domain/purpose alignment (Rank 1 domain: {rank1_domain}, Rank 2 domain: {rank2_domain})")
                     continue
                 
-                # Additional check: Risk category should be related (same or similar)
+                # Risk category check - only if we have enough matches
                 rank2_risk_category = row.get('risk_category', '')
-                if rank1_risk_category and rank2_risk_category:
-                    # If risk categories are completely different, be more strict
-                    # Allow if purpose/domain match is strong
+                if rank1_risk_category and rank2_risk_category and len(matches) >= 2:
                     if not domain_match and not purpose_match and rank1_risk_category != rank2_risk_category:
                         if self.enable_logging:
-                            logger.debug(f"Rank 2 rejected: Risk category mismatch (Rank 1: {rank1_risk_category}, Rank 2: {rank2_risk_category})")
+                            logger.debug(f"Rank {idx+1} rejected: Risk category mismatch (Rank 1: {rank1_risk_category}, Rank 2: {rank2_risk_category})")
                         continue
             
             # Continue with match processing (only if not rejected above)
             row = match_data['row']
             
-            # Determine confidence tier
+            # Determine confidence tier (updated for lower thresholds)
             final_score = match_data['final_score']
             if final_score >= CONFIDENCE_TIER_HIGH:
                 confidence_tier = 'HIGH'
@@ -2128,100 +2268,54 @@ class ControlMatcher:
             elif final_score >= CONFIDENCE_TIER_REVIEW:
                 confidence_tier = 'REVIEW'
                 confidence_label = 'Analyst Review'
-            else:
+            elif final_score >= CONFIDENCE_TIER_LOW:
                 confidence_tier = 'LOW'
-                confidence_label = 'Auto-Reject (should not appear)'
+                confidence_label = 'Low Confidence - Analyst Review Recommended'
+            else:
+                confidence_tier = 'VERY_LOW'
+                confidence_label = 'Very Low Confidence - Manual Review Required'
             
-            # Build detailed match information
-            match_info = {
-                'control_id': str(row.get('control_id', '')),
-                'control_name': str(row.get('control_name', '')),
-                'description': str(row.get('control_description', '')),
-                'similarity_score': float(match_data['final_score']),
-                'match_percentage': f"{match_data['final_score'] * 100:.2f}%",
-                'confidence_tier': confidence_tier,
-                'confidence_label': confidence_label,
-                'control_record_id': match_data['control_record_id'],
-                'product': str(row.get('product', '')),
-                'risk_category': str(row.get('risk_category', '')),
-                'control_owner': str(row.get('control_owner', '')),
-                'control_type': str(row.get('control_type', '')),
-                'frequency': str(row.get('frequency', '')),
+            # Build detailed match information using centralized method
+            match_info = self._build_match_info_dict(
+                match_data, row, confidence_tier, confidence_label, include_full_dimensions=True
+            )
+            
+            matches.append(match_info)
+        
+        # Intelligent matching: Ensure we return at least top 3 matches if they exist above minimum threshold
+        # Only return empty if ALL potential matches are below 20% similarity
+        if len(matches) < top_n and len(enhanced_scores) > len(matches):
+            # Track which matches we've already added (by data_idx)
+            added_indices = {match_data['data_idx'] for match_data in top_matches[:len(matches)]}
+            
+            # Try to get more matches to reach top_n (at least 3)
+            for match_data in enhanced_scores:
+                if len(matches) >= top_n:
+                    break
                 
-                # Enhanced matching details
-                'weighted_score': float(match_data['weighted_score']),
-                'base_similarity': float(match_data['base_score']),
-                'dimension_scores': {
-                    'system': {
-                        'score': float(match_data['dimension_scores'].get('system', 0.0)),
-                        'weight': self.WEIGHT_SYSTEM,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('system', 0.0) * self.WEIGHT_SYSTEM),
-                        'explanation': match_data['explanations'].get('system', ''),
-                    },
-                    'control_purpose': {
-                        'score': float(match_data['dimension_scores'].get('control_purpose', 0.0)),
-                        'weight': self.WEIGHT_CONTROL_PURPOSE,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('control_purpose', 0.0) * self.WEIGHT_CONTROL_PURPOSE),
-                        'explanation': match_data['explanations'].get('control_purpose', ''),
-                    },
-                    'control_outcome': {
-                        'score': float(match_data['dimension_scores'].get('control_outcome', 0.0)),
-                        'weight': self.WEIGHT_CONTROL_OUTCOME,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('control_outcome', 0.0) * self.WEIGHT_CONTROL_OUTCOME),
-                        'explanation': match_data['explanations'].get('control_outcome', ''),
-                    },
-                    'lifecycle_stage': {
-                        'score': float(match_data['dimension_scores'].get('lifecycle_stage', 0.0)),
-                        'weight': self.WEIGHT_LIFECYCLE_STAGE,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('lifecycle_stage', 0.0) * self.WEIGHT_LIFECYCLE_STAGE),
-                        'explanation': match_data['explanations'].get('lifecycle_stage', ''),
-                    },
-                    'data_domain': {
-                        'score': float(match_data['dimension_scores'].get('data_domain', 0.0)),
-                        'weight': self.WEIGHT_DATA_DOMAIN,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('data_domain', 0.0) * self.WEIGHT_DATA_DOMAIN),
-                        'explanation': match_data['explanations'].get('data_domain', ''),
-                    },
-                    'activity': {
-                        'score': float(match_data['dimension_scores'].get('activity', 0.0)),
-                        'weight': self.WEIGHT_ACTIVITY,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('activity', 0.0) * self.WEIGHT_ACTIVITY),
-                        'explanation': match_data['explanations'].get('activity', ''),
-                    },
-                    'risk_domain': {
-                        'score': float(match_data['dimension_scores'].get('risk_domain', 0.0)),
-                        'weight': self.WEIGHT_RISK_DOMAIN,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('risk_domain', 0.0) * self.WEIGHT_RISK_DOMAIN),
-                        'explanation': match_data['explanations'].get('risk_domain', ''),
-                    },
-                    'frequency': {
-                        'score': float(match_data['dimension_scores'].get('frequency', 0.0)),
-                        'weight': self.WEIGHT_FREQUENCY,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('frequency', 0.0) * self.WEIGHT_FREQUENCY),
-                        'explanation': match_data['explanations'].get('frequency', ''),
-                    },
-                    'trigger_response': {
-                        'score': float(match_data['dimension_scores'].get('trigger_response', 0.0)),
-                        'weight': self.WEIGHT_TRIGGER_RESPONSE,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('trigger_response', 0.0) * self.WEIGHT_TRIGGER_RESPONSE),
-                        'explanation': match_data['explanations'].get('trigger_response', ''),
-                    },
-                    'evidence': {
-                        'score': float(match_data['dimension_scores'].get('evidence', 0.0)),
-                        'weight': self.WEIGHT_EVIDENCE,
-                        'weighted_contribution': float(match_data['dimension_scores'].get('evidence', 0.0) * self.WEIGHT_EVIDENCE),
-                        'explanation': match_data['explanations'].get('evidence', ''),
-                    },
-                    'management_team': {
-                        'score': float(match_data['dimension_scores'].get('management_team', 0.0)),
-                        'weight': 0.0,  # Supporting signal, not weighted in main calculation
-                        'weighted_contribution': 0.0,  # Used as bonus factor instead
-                        'explanation': match_data['explanations'].get('management_team', ''),
-                    },
-                },
-                'match_explanation': self._generate_match_explanation(match_data),
-            }
-            
+                # Skip if we've already added this match
+                if match_data['data_idx'] in added_indices:
+                    continue
+                    
+                final_score = match_data['final_score']
+                
+                # Only add if above absolute minimum (20%)
+                if final_score >= CONFIDENCE_TIER_REJECT:
+                    row = match_data['row']
+                    added_indices.add(match_data['data_idx'])
+                    
+                    # Determine confidence tier for additional matches
+                    if final_score < CONFIDENCE_TIER_REVIEW:
+                        conf_tier = 'LOW'
+                        conf_label = 'Low Confidence - Analyst Review Recommended'
+                    else:
+                        conf_tier = 'REVIEW'
+                        conf_label = 'Analyst Review'
+                    
+                    # Build match info for additional matches using centralized method
+                    match_info = self._build_match_info_dict(
+                        match_data, row, conf_tier, conf_label, include_full_dimensions=False
+                    )
             matches.append(match_info)
         
         return matches
