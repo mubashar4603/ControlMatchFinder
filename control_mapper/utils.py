@@ -4,6 +4,7 @@ Utility functions for parsing and mapping control data
 import pandas as pd
 from typing import Dict, Any, Optional, List
 from openpyxl import load_workbook
+import re
 
 
 def get_excel_sheet_names(file_path: str) -> List[str]:

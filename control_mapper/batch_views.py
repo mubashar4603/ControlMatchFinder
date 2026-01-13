@@ -13,7 +13,7 @@ from django.views.decorators.http import require_http_methods
 from django.conf import settings
 from django.core.files.storage import default_storage
 from .batch_processor import BatchControlMatcher
-
+import re 
 
 @csrf_exempt
 @require_http_methods(["POST"])

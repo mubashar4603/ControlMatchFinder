@@ -111,6 +111,11 @@ class BatchControlMatcher:
             self.matcher._clean_text
         )
         
+        # Extract structured attributes for enhanced matching
+        self.matcher.control_data['extracted_attributes'] = self.matcher.control_data['control_description'].apply(
+            self.matcher._extract_attributes
+        )
+        
         # Build similarity index from Tab 2
         valid_descriptions = self.matcher.control_data[
             self.matcher.control_data['control_description_clean'].str.len() > 10
@@ -119,7 +124,8 @@ class BatchControlMatcher:
         if len(valid_descriptions) == 0:
             raise ValueError("No valid control descriptions found in Tab 2 (column L)")
         
-        self.matcher.vectorized_controls = self.matcher.vectorizer.fit_transform(valid_descriptions)
+        # Use base_vectorizer for enhanced matching
+        self.matcher.vectorized_controls = self.matcher.base_vectorizer.fit_transform(valid_descriptions)
         
         # Process each control description from Tab 4, Column F
         all_results = []
@@ -148,7 +154,10 @@ class BatchControlMatcher:
                     continue
                 
                 # Generate explanation for why this match was selected
-                explanation = self._generate_match_explanation(tab4_desc, match, matched_row[tab2_desc_col])
+                # Use enhanced match explanation if available, otherwise generate one
+                explanation = match.get('match_explanation', '')
+                if not explanation:
+                    explanation = self._generate_match_explanation(tab4_desc, match, matched_row[tab2_desc_col])
                 
                 # Build result row with all Tab 2 data points
                 result_row = {
@@ -158,6 +167,24 @@ class BatchControlMatcher:
                     'Similarity_Percentage': match['match_percentage'],
                     'Match_Explanation': explanation,
                 }
+                
+                # Add enhanced matching details if available
+                if 'dimension_scores' in match:
+                    dim_scores = match['dimension_scores']
+                    result_row['System_Match_Score'] = f"{dim_scores.get('system', {}).get('score', 0):.2f}"
+                    result_row['Activity_Match_Score'] = f"{dim_scores.get('activity', {}).get('score', 0):.2f}"
+                    result_row['Frequency_Match_Score'] = f"{dim_scores.get('frequency', {}).get('score', 0):.2f}"
+                    result_row['Trigger_Response_Score'] = f"{dim_scores.get('trigger_response', {}).get('score', 0):.2f}"
+                    result_row['Evidence_Match_Score'] = f"{dim_scores.get('evidence', {}).get('score', 0):.2f}"
+                    result_row['Weighted_Score'] = f"{match.get('weighted_score', 0):.2f}"
+                    
+                    # Add dimension explanations
+                    if 'system' in dim_scores:
+                        result_row['System_Match_Explanation'] = dim_scores['system'].get('explanation', '')
+                    if 'activity' in dim_scores:
+                        result_row['Activity_Match_Explanation'] = dim_scores['activity'].get('explanation', '')
+                    if 'frequency' in dim_scores:
+                        result_row['Frequency_Match_Explanation'] = dim_scores['frequency'].get('explanation', '')
                 
                 # Add Tab 4 context if available
                 if tab4_context:
@@ -545,10 +572,44 @@ class BatchControlMatcher:
     
     def _generate_match_explanation(self, input_desc: str, match: Dict, matched_desc: str) -> str:
         """
-        Generate NLP-based explanation for why this match was selected
-        Uses key term extraction and semantic similarity analysis
+        Generate NLP-based explanation for why this match was selected.
+        Uses enhanced multi-dimensional matching if available, otherwise falls back to basic explanation.
         """
         try:
+            # If enhanced matching data is available, use it
+            if 'dimension_scores' in match:
+                dim_scores = match['dimension_scores']
+                explanation_parts = []
+                
+                # Build explanation from dimension scores
+                if 'system' in dim_scores and dim_scores['system'].get('score', 0) >= 0.8:
+                    explanation_parts.append(dim_scores['system'].get('explanation', 'Strong system match'))
+                
+                if 'activity' in dim_scores and dim_scores['activity'].get('score', 0) >= 0.8:
+                    explanation_parts.append(dim_scores['activity'].get('explanation', 'Strong activity match'))
+                
+                if 'frequency' in dim_scores and dim_scores['frequency'].get('score', 0) >= 0.8:
+                    explanation_parts.append(dim_scores['frequency'].get('explanation', 'Strong frequency match'))
+                
+                if 'trigger_response' in dim_scores and dim_scores['trigger_response'].get('score', 0) >= 0.7:
+                    explanation_parts.append(dim_scores['trigger_response'].get('explanation', 'Strong trigger/response match'))
+                
+                if 'evidence' in dim_scores and dim_scores['evidence'].get('score', 0) >= 0.8:
+                    explanation_parts.append(dim_scores['evidence'].get('explanation', 'Strong evidence match'))
+                
+                # Add overall weighted score context
+                weighted_score = match.get('weighted_score', 0)
+                if weighted_score >= 0.9:
+                    explanation_parts.append("Excellent multi-dimensional match with high alignment across all key dimensions.")
+                elif weighted_score >= 0.7:
+                    explanation_parts.append("Strong multi-dimensional match with good alignment across key dimensions.")
+                elif weighted_score >= 0.5:
+                    explanation_parts.append("Moderate multi-dimensional match with some alignment.")
+                
+                if explanation_parts:
+                    return " ".join(explanation_parts)
+            
+            # Fallback to basic explanation if enhanced data not available
             # Clean texts for comparison
             input_clean = self.matcher._clean_text(input_desc).lower()
             matched_clean = self.matcher._clean_text(matched_desc).lower()

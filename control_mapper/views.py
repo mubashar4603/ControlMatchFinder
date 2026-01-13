@@ -293,13 +293,17 @@ def find_match(request):
             except Exception as e:
                 return JsonResponse({'error': f'Error loading file: {str(e)}'}, status=500)
         
+        # Get system status (for debugging)
+        system_status = matcher.get_system_status()
+        
         # Find matches
         matches = matcher.find_best_match(description, top_n=top_n)
         
         if not matches:
             return JsonResponse({
                 'matches': [],
-                'message': 'No matches found above similarity threshold'
+                'message': 'No matches found above similarity threshold',
+                'system_status': system_status  # Include status for debugging
             })
         
         # Save best match to database
@@ -332,7 +336,8 @@ def find_match(request):
         
         return JsonResponse({
             'matches': matches_clean,
-            'best_match': best_match_clean
+            'best_match': best_match_clean,
+            'system_status': system_status  # Include status to show if transformers are being used
         })
         
     except json.JSONDecodeError:
@@ -340,6 +345,121 @@ def find_match(request):
     except Exception as e:
         return JsonResponse({
             'error': f'Match failed: {str(e)}'
+        }, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def classify_control(request):
+    """
+    Production-ready endpoint to classify a new control as "existing" or "new".
+    This is the main endpoint for determining if a control is a duplicate.
+    """
+    try:
+        data = json.loads(request.body)
+        file_id = data.get('file_id')
+        description = data.get('description', '').strip()
+        
+        if not file_id:
+            return JsonResponse({'error': 'file_id is required'}, status=400)
+        
+        if not description:
+            return JsonResponse({'error': 'description is required'}, status=400)
+        
+        # Get matcher from cache
+        matcher = matcher_cache.get(str(file_id))
+        
+        if matcher is None:
+            # Try to reload from database
+            try:
+                control_file = ControlFile.objects.get(id=file_id)
+                matcher = ControlMatcher()
+                matcher.load_controls_from_db(control_file.id)
+                matcher.build_similarity_index()
+                matcher_cache[str(file_id)] = matcher
+            except ControlFile.DoesNotExist:
+                return JsonResponse({'error': 'File not found'}, status=404)
+            except Exception as e:
+                return JsonResponse({'error': f'Error loading file: {str(e)}'}, status=500)
+        
+        # Classify the control
+        classification = matcher.classify_control(description)
+        
+        # Convert numpy types and remove enum objects for JSON serialization
+        classification_clean = convert_numpy_types(classification.copy())
+        
+        # Remove enum objects (keep only string values)
+        if 'status_enum' in classification_clean:
+            del classification_clean['status_enum']
+        
+        # Clean best_match if present
+        if classification_clean.get('best_match'):
+            classification_clean['best_match'] = convert_numpy_types(classification_clean['best_match'])
+        
+        # Clean all_matches if present
+        if classification_clean.get('all_matches'):
+            classification_clean['all_matches'] = [
+                convert_numpy_types(match) for match in classification_clean['all_matches']
+            ]
+        
+        return JsonResponse(classification_clean)
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+    except Exception as e:
+        return JsonResponse({
+            'error': f'Classification failed: {str(e)}'
+        }, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def check_duplicate(request):
+    """
+    Quick duplicate check endpoint - faster than full classification.
+    """
+    try:
+        data = json.loads(request.body)
+        file_id = data.get('file_id')
+        description = data.get('description', '').strip()
+        
+        if not file_id:
+            return JsonResponse({'error': 'file_id is required'}, status=400)
+        
+        if not description:
+            return JsonResponse({'error': 'description is required'}, status=400)
+        
+        # Get matcher from cache
+        matcher = matcher_cache.get(str(file_id))
+        
+        if matcher is None:
+            try:
+                control_file = ControlFile.objects.get(id=file_id)
+                matcher = ControlMatcher()
+                matcher.load_controls_from_db(control_file.id)
+                matcher.build_similarity_index()
+                matcher_cache[str(file_id)] = matcher
+            except ControlFile.DoesNotExist:
+                return JsonResponse({'error': 'File not found'}, status=404)
+            except Exception as e:
+                return JsonResponse({'error': f'Error loading file: {str(e)}'}, status=500)
+        
+        # Quick duplicate check
+        result = matcher.check_duplicate(description)
+        
+        # Convert numpy types
+        result_clean = convert_numpy_types(result.copy())
+        
+        if result_clean.get('best_match'):
+            result_clean['best_match'] = convert_numpy_types(result_clean['best_match'])
+        
+        return JsonResponse(result_clean)
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+    except Exception as e:
+        return JsonResponse({
+            'error': f'Duplicate check failed: {str(e)}'
         }, status=500)
 
 
