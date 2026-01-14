@@ -109,8 +109,8 @@ class ControlMatcher:
     # Updated weights to prioritize functional equivalence over generic patterns
     # CRITICAL: Control purpose is highest weight - intent matters most
     WEIGHT_CONTROL_PURPOSE = 0.30  # HIGHEST - control objective/purpose matching (was 0.25)
-    WEIGHT_SYSTEM = 0.20           # Reduced - still important but less than purpose (was 0.30)
-    WEIGHT_CONTROL_OUTCOME = 0.15  # NEW - control action/outcome matching (release vs block)
+    WEIGHT_SYSTEM = 0.05           # Reduced - still important but less than purpose (was 0.30)
+    WEIGHT_CONTROL_OUTCOME = 0.30  # NEW - control action/outcome matching (release vs block)
     WEIGHT_LIFECYCLE_STAGE = 0.15  # Lifecycle stage matching (acquisition vs portfolio)
     WEIGHT_DATA_DOMAIN = 0.10      # Data domain matching (application vs payment vs portfolio)
     WEIGHT_ACTIVITY = 0.05         # Reduced further - less important than purpose/outcome (was 0.08)

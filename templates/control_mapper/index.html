@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Control Intelligence Engine - AI-Powered Control Matching">
     <title>Control Intelligence Engine - imagineers group</title>
     <style>
         * {
@@ -17,18 +18,26 @@
             --primary-blue-light: #6ba3e8;
             --primary-blue-lighter: #8db4ec;
             --primary-blue-lightest: #e8f2fb;
-            --accent-blue: #357abd;
-            --gradient-start: #5a9fe6;
-            --gradient-end: #4a7bc8;
+            --success-green: #28a745;
+            --warning-orange: #ff9800;
+            --error-red: #f44336;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --text-light: #999;
+            --border-color: #e0e0e0;
+            --bg-light: #f8f9fa;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.16);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            background: linear-gradient(135deg, #5a9fe6 0%, #4a7bc8 100%);
             min-height: 100vh;
-            padding: 0;
-            margin: 0;
-            color: #333;
+            color: var(--text-primary);
+            line-height: 1.6;
         }
 
         .container {
@@ -36,17 +45,16 @@
             max-width: 100%;
             margin: 0;
             background: white;
-            border-radius: 0;
-            box-shadow: none;
             overflow-x: hidden;
         }
 
         .header {
-            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            background: linear-gradient(135deg, #5a9fe6 0%, #4a7bc8 100%);
             color: white;
             padding: 35px 40px;
             text-align: center;
             position: relative;
+            box-shadow: var(--shadow-md);
         }
 
         .logo-container {
@@ -55,12 +63,6 @@
             justify-content: center;
             gap: 15px;
             margin-bottom: 15px;
-        }
-
-        .logo {
-            height: 45px;
-            width: auto;
-            display: block;
         }
 
         .header h1 {
@@ -82,227 +84,85 @@
             min-height: calc(100vh - 200px);
         }
 
-        .section {
-            margin-bottom: 40px;
+        .batch-section {
+            background: var(--bg-light);
+            border-radius: 16px;
+            padding: 35px;
+            margin-top: 40px;
+            border-top: 4px solid var(--primary-blue);
+            box-shadow: var(--shadow-sm);
         }
 
-        .section-title {
-            font-size: 1.5em;
+        .batch-section-title {
+            font-size: 1.8em;
             font-weight: 600;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             color: var(--primary-blue);
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
 
-        .section-title::before {
-            content: '';
-            width: 4px;
-            height: 24px;
-            background: var(--primary-blue);
-            border-radius: 2px;
+        .batch-section-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            font-size: 1em;
         }
 
-        .upload-area {
+        .batch-upload-area {
             border: 2px dashed var(--primary-blue-lighter);
-            border-radius: 12px;
-            padding: 40px;
+            border-radius: 16px;
+            padding: 40px 30px;
             text-align: center;
-            background: var(--primary-blue-lightest);
-            transition: all 0.3s ease;
+            background: white;
+            transition: var(--transition);
             cursor: pointer;
+            margin-bottom: 20px;
         }
 
-        .upload-area:hover {
+        .batch-upload-area:hover {
             border-color: var(--primary-blue);
-            background: #d4e7f8;
+            background: var(--primary-blue-lightest);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
 
-        .upload-area.dragover {
+        .batch-upload-area.dragover {
             border-color: var(--primary-blue);
             background: #c0dff5;
-            transform: scale(1.01);
+            transform: scale(1.02);
         }
 
         .upload-icon {
-            font-size: 3em;
-            margin-bottom: 20px;
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            opacity: 0.8;
         }
 
         .file-input {
             display: none;
         }
 
-        .btn {
+        .batch-btn {
             background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
             color: white;
             border: none;
-            padding: 12px 28px;
-            border-radius: 8px;
-            font-size: 1em;
+            padding: 14px 35px;
+            border-radius: 10px;
+            font-size: 1.05em;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 3px 12px rgba(74, 144, 226, 0.25);
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
         }
 
-        .btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 5px 16px rgba(74, 144, 226, 0.35);
+        .batch-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
             background: linear-gradient(135deg, var(--primary-blue-light) 0%, var(--primary-blue) 100%);
         }
 
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .btn:disabled {
+        .batch-btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
             transform: none;
-        }
-
-        .btn-secondary {
-            background: #6c757d;
-            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #555;
-        }
-
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1em;
-            transition: border-color 0.3s ease;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: var(--primary-blue);
-        }
-
-        .form-group textarea {
-            min-height: 150px;
-            resize: vertical;
-            font-family: inherit;
-        }
-
-        .file-info {
-            background: var(--primary-blue-lightest);
-            padding: 20px;
-            border-radius: 8px;
-            margin-top: 20px;
-            display: none;
-        }
-
-        .file-info.active {
-            display: block;
-        }
-
-        .file-info-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .file-info-item:last-child {
-            border-bottom: none;
-        }
-
-        .file-info-label {
-            font-weight: 600;
-            color: var(--primary-blue);
-        }
-
-        .matches-container {
-            display: none;
-        }
-
-        .matches-container.active {
-            display: block;
-        }
-
-        .match-card {
-            background: white;
-            border: 2px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 20px;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-
-        .match-card:hover {
-            border-color: var(--primary-blue);
-            box-shadow: 0 3px 15px rgba(74, 144, 226, 0.15);
-            transform: translateY(-1px);
-        }
-
-        .match-card.best-match {
-            border-color: var(--primary-blue);
-            background: linear-gradient(135deg, var(--primary-blue-lightest) 0%, #ffffff 100%);
-            box-shadow: 0 3px 15px rgba(74, 144, 226, 0.2);
-        }
-
-        .match-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .match-score {
-            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
-            color: white;
-            padding: 7px 15px;
-            border-radius: 18px;
-            font-weight: 600;
-            font-size: 1em;
-        }
-
-        .match-badge {
-            background: #28a745;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 0.85em;
-            font-weight: 600;
-        }
-
-        .match-title {
-            font-size: 1.2em;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .match-id {
-            color: var(--primary-blue);
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .match-description {
-            color: #666;
-            line-height: 1.6;
-            margin-top: 10px;
         }
 
         .loading {
@@ -331,10 +191,23 @@
         }
 
         .alert {
-            padding: 15px 20px;
-            border-radius: 8px;
+            padding: 16px 20px;
+            border-radius: 10px;
             margin-bottom: 20px;
             display: none;
+            animation: slideDown 0.3s ease-out;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .alert.active {
@@ -344,121 +217,231 @@
         .alert-success {
             background: #d4edda;
             color: #155724;
-            border: 1px solid #c3e6cb;
+            border-left: 4px solid var(--success-green);
         }
 
         .alert-error {
             background: #f8d7da;
             color: #721c24;
-            border: 1px solid #f5c6cb;
+            border-left: 4px solid var(--error-red);
         }
 
         .alert-info {
             background: #d1ecf1;
             color: #0c5460;
-            border: 1px solid #bee5eb;
+            border-left: 4px solid var(--primary-blue);
         }
 
-        .config-options {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-top: 15px;
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid var(--warning-orange);
         }
 
-        @media (max-width: 768px) {
-            .config-options {
-                grid-template-columns: 1fr;
-            }
-
-            .header h1 {
-                font-size: 2em;
-            }
-
-            .content {
-                padding: 20px;
-            }
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            animation: fadeIn 0.2s ease-out;
+            backdrop-filter: blur(4px);
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #999;
+        .modal-overlay.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .empty-state-icon {
-            font-size: 4em;
-            margin-bottom: 20px;
-            opacity: 0.5;
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
-        .batch-section {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 30px;
-            margin-top: 40px;
-            border-top: 3px solid var(--primary-blue);
-        }
-
-        .batch-section-title {
-            font-size: 1.8em;
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: var(--primary-blue);
-        }
-
-        .batch-section-subtitle {
-            color: #666;
-            margin-bottom: 25px;
-            font-size: 1em;
-        }
-
-        .batch-upload-area {
-            border: 2px dashed var(--primary-blue-lighter);
-            border-radius: 12px;
-            padding: 30px;
-            text-align: center;
+        .modal {
             background: white;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            margin-bottom: 20px;
+            border-radius: 16px;
+            padding: 0;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease-out;
+            display: flex;
+            flex-direction: column;
         }
 
-        .batch-upload-area:hover {
-            border-color: var(--primary-blue);
-            background: var(--primary-blue-lightest);
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .batch-upload-area.dragover {
-            border-color: var(--primary-blue);
-            background: #c0dff5;
+        .modal-header {
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, var(--primary-blue-lightest) 0%, white 100%);
         }
 
-        .batch-btn {
-            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
-            color: white;
+        .modal-header h3 {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
             border: none;
-            padding: 14px 35px;
+            font-size: 1.5em;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--bg-light);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 28px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-body p {
+            margin: 0 0 16px 0;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .modal-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-footer {
+            padding: 20px 28px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            background: var(--bg-light);
+        }
+
+        .modal-btn {
+            padding: 10px 24px;
             border-radius: 8px;
-            font-size: 1.05em;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 3px 12px rgba(74, 144, 226, 0.25);
-        }
-
-        #resultsTable {
+            transition: var(--transition);
+            border: none;
             font-size: 0.95em;
         }
 
+        .modal-btn-primary {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            background: var(--primary-blue-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .modal-btn-secondary {
+            background: white;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-btn-secondary:hover {
+            background: var(--bg-light);
+        }
+
+        .modal-icon {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-icon.success { color: var(--success-green); }
+        .modal-icon.error { color: var(--error-red); }
+        .modal-icon.warning { color: var(--warning-orange); }
+        .modal-icon.info { color: var(--primary-blue); }
+
+        #resultsTable {
+            font-size: 0.95em;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #resultsTable thead tr {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+            color: white;
+        }
+
+        #resultsTable th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary-blue-dark);
+        }
+
+        #resultsTable tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
         #resultsTable tbody tr:hover {
-            background-color: #f8f9fa !important;
-            transition: background-color 0.2s ease;
+            background-color: var(--bg-light);
         }
 
         #resultsTable td {
+            padding: 15px 12px;
             word-wrap: break-word;
             overflow-wrap: break-word;
+            vertical-align: top;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--primary-blue);
+            border-radius: 2px;
         }
 
         @media (max-width: 1200px) {
@@ -468,11 +451,6 @@
             
             #resultsTable {
                 font-size: 0.85em;
-            }
-            
-            #resultsTable th,
-            #resultsTable td {
-                padding: 12px 8px !important;
             }
         }
 
@@ -488,17 +466,27 @@
             .header h1 {
                 font-size: 1.5em;
             }
+
+            .batch-section {
+                padding: 25px 20px;
+            }
+
+            .modal {
+                width: 95%;
+                max-height: 95vh;
+            }
         }
 
-        .batch-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 5px 16px rgba(74, 144, 226, 0.35);
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
         }
 
-        .batch-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
         }
     </style>
 </head>
@@ -507,15 +495,12 @@
         <div class="header">
             <div class="logo-container">
                 <div style="display: flex; align-items: center; gap: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                    <!-- Lightbulb Icon -->
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="8"/>
                         <path d="M12 4v2M12 18v2M4 12h2M18 12h2M8 8l1.5 1.5M14.5 14.5L16 16M8 16l1.5-1.5M14.5 9.5L16 8"/>
                         <path d="M12 16l-2 4h4l-2-4z"/>
                     </svg>
-                    <!-- Text: imagineers group -->
                     <span style="font-size: 24px; font-weight: 500; color: white; letter-spacing: -0.5px;">imagineers gr</span>
-                    <!-- Gear Icon (replacing 'o') -->
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 2px;">
                         <circle cx="12" cy="12" r="8"/>
                         <circle cx="12" cy="12" r="3"/>
@@ -537,13 +522,13 @@
                 <div class="batch-section-title">📊 Batch Processing - Change Request Matching</div>
                 <div class="batch-section-subtitle">
                     Upload your Excel file with Tab 4 (Control Inventory) and Tab 2 (Risk Taxonomy). 
-                    The system will match Control Descriptions from Tab 4 (Column F) against Tab 2 (Column L) and show top 5 matches.
+                    The system will match Control Descriptions from Tab 4 (Column F) against Tab 2 (Column L) and show top 3 matches.
                 </div>
                 
                 <div class="batch-upload-area" id="batchUploadArea">
                     <div class="upload-icon">📁</div>
                     <h3 style="margin: 15px 0 10px 0;">Drag & Drop your Excel file here</h3>
-                    <p style="margin: 10px 0 20px 0; color: #666;">or click to browse</p>
+                    <p style="margin: 10px 0 20px 0; color: var(--text-secondary);">or click to browse</p>
                     <input type="file" id="batchFileInput" class="file-input" accept=".xlsx,.xls">
                     <button class="batch-btn" onclick="document.getElementById('batchFileInput').click()">
                         Choose Excel File
@@ -559,7 +544,7 @@
 
                 <div class="loading" id="batchLoading" style="display: none;">
                     <div class="spinner"></div>
-                    <p>Processing your file... Matching controls from Tab 1 against Tab 2...</p>
+                    <p>Processing your file... Matching controls from Tab 4 against Tab 2...</p>
                 </div>
 
                 <!-- Results Table Section -->
@@ -567,19 +552,19 @@
                     <div class="section-title" style="margin-bottom: 20px;">
                         📋 Matched Results
                     </div>
-                    <div style="overflow-x: auto; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
-                        <table id="resultsTable" style="width: 100%; border-collapse: collapse; font-size: 0.95em;">
+                    <div style="overflow-x: auto; background: white; border-radius: 12px; box-shadow: var(--shadow-md);">
+                        <table id="resultsTable">
                             <thead>
-                                <tr style="background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%); color: white;">
-                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark); min-width: 350px;">Change Request</th>
-                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Match Rank</th>
-                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Control ID</th>
-                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Control Name</th>
-                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Matched Control Description</th>
-                                    <th style="padding: 15px 12px; text-align: center; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Similarity Score</th>
-                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark); min-width: 300px;">Why Matched</th>
-                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Control Owner</th>
-                                    <th style="padding: 15px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--primary-blue-dark);">Risk Category</th>
+                                <tr>
+                                    <th style="min-width: 350px;">Change Request</th>
+                                    <th>Match Rank</th>
+                                    <th>Control ID</th>
+                                    <th>Control Name</th>
+                                    <th>Matched Control Description</th>
+                                    <th style="text-align: center;">Similarity Score</th>
+                                    <th style="min-width: 300px;">Why Matched</th>
+                                    <th>Control Owner</th>
+                                    <th>Risk Category</th>
                                 </tr>
                             </thead>
                             <tbody id="resultsTableBody">
@@ -597,21 +582,138 @@
         </div>
     </div>
 
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modalTitle">Notification</h3>
+                <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon" id="modalIcon"></div>
+                <div id="modalContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Close</button>
+                <button class="modal-btn modal-btn-primary" id="modalActionBtn" onclick="handleModalAction()" style="display: none;">OK</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Utility functions
+        // Memory-optimized: Use object pooling and cleanup
+        const AppState = {
+            batchFile: null,
+            lastDownloadUrl: null,
+            lastFilename: null,
+            activeRequests: new Set(),
+            alertTimeout: null,
+            modalActionCallback: null
+        };
+
+        // Utility: Debounce function for performance
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Utility: Show alert with auto-dismiss
         function showAlert(message, show, type = 'info') {
             const alert = document.getElementById('alert');
+            if (!alert) return;
+
+            // Clear existing timeout
+            if (AppState.alertTimeout) {
+                clearTimeout(AppState.alertTimeout);
+                AppState.alertTimeout = null;
+            }
+
             alert.textContent = message;
             alert.className = `alert alert-${type}`;
             alert.classList.toggle('active', show);
             
             if (show && type !== 'error') {
-                setTimeout(() => {
+                AppState.alertTimeout = setTimeout(() => {
                     alert.classList.remove('active');
+                    AppState.alertTimeout = null;
                 }, 5000);
             }
         }
 
+        // Professional Modal System
+        function showModal(title, content, type = 'info', actionBtn = null, actionCallback = null) {
+            const overlay = document.getElementById('modalOverlay');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            const modalIcon = document.getElementById('modalIcon');
+            const modalActionBtn = document.getElementById('modalActionBtn');
+
+            if (!overlay || !modalTitle || !modalContent) return;
+
+            // Set icon based on type
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+
+            modalTitle.textContent = title;
+            modalContent.innerHTML = `<p>${content}</p>`;
+            modalIcon.textContent = icons[type] || icons.info;
+            modalIcon.className = `modal-icon ${type}`;
+
+            // Handle action button
+            if (actionBtn && actionCallback) {
+                modalActionBtn.textContent = actionBtn;
+                modalActionBtn.style.display = 'inline-block';
+                AppState.modalActionCallback = actionCallback;
+            } else {
+                modalActionBtn.style.display = 'none';
+                AppState.modalActionCallback = null;
+            }
+
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            if (overlay) {
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+            AppState.modalActionCallback = null;
+        }
+
+        function closeModalOnOverlay(event) {
+            if (event.target.id === 'modalOverlay') {
+                closeModal();
+            }
+        }
+
+        function handleModalAction() {
+            if (AppState.modalActionCallback) {
+                AppState.modalActionCallback();
+            }
+            closeModal();
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Get CSRF token
         function getCookie(name) {
             let cookieValue = null;
             if (document.cookie && document.cookie !== '') {
@@ -627,68 +729,105 @@
             return cookieValue;
         }
 
-        // Batch Processing
+        // Batch Processing - Memory optimized
         const batchUploadArea = document.getElementById('batchUploadArea');
         const batchFileInput = document.getElementById('batchFileInput');
         const batchProcessBtn = document.getElementById('batchProcessBtn');
         const batchFileName = document.getElementById('batchFileName');
         const batchLoading = document.getElementById('batchLoading');
 
-        let batchFile = null;
-
-        // Batch drag and drop
-        batchUploadArea.addEventListener('dragover', (e) => {
+        // Debounced drag handlers for performance
+        const handleDragOver = debounce((e) => {
             e.preventDefault();
-            batchUploadArea.classList.add('dragover');
-        });
+            if (batchUploadArea) batchUploadArea.classList.add('dragover');
+        }, 50);
 
-        batchUploadArea.addEventListener('dragleave', () => {
-            batchUploadArea.classList.remove('dragover');
-        });
+        const handleDragLeave = debounce(() => {
+            if (batchUploadArea) batchUploadArea.classList.remove('dragover');
+        }, 50);
 
-        batchUploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            batchUploadArea.classList.remove('dragover');
-            const files = e.dataTransfer.files;
-            if (files.length > 0 && (files[0].name.endsWith('.xlsx') || files[0].name.endsWith('.xls'))) {
-                batchFileInput.files = files;
-                handleBatchFileSelect(files[0]);
-            } else {
-                showAlert('Please select an Excel file (.xlsx or .xls)', true, 'error');
-            }
-        });
-
-        batchFileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                const file = e.target.files[0];
-                if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
-                    handleBatchFileSelect(file);
+        if (batchUploadArea) {
+            batchUploadArea.addEventListener('dragover', handleDragOver);
+            batchUploadArea.addEventListener('dragleave', handleDragLeave);
+            
+            batchUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (batchUploadArea) batchUploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && (files[0].name.endsWith('.xlsx') || files[0].name.endsWith('.xls'))) {
+                    if (batchFileInput) batchFileInput.files = files;
+                    handleBatchFileSelect(files[0]);
                 } else {
-                    showAlert('Please select an Excel file (.xlsx or .xls)', true, 'error');
-                    batchFileInput.value = '';
+                    showModal(
+                        'Invalid File Type',
+                        'Please select an Excel file (.xlsx or .xls format). The system only accepts Microsoft Excel files for processing.',
+                        'error'
+                    );
                 }
-            }
-        });
+            });
+        }
+
+        if (batchFileInput) {
+            batchFileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
+                        handleBatchFileSelect(file);
+                    } else {
+                        showModal(
+                            'Invalid File Type',
+                            'Please select an Excel file (.xlsx or .xls format). The system only accepts Microsoft Excel files for processing.',
+                            'error'
+                        );
+                        e.target.value = '';
+                    }
+                }
+            });
+        }
 
         function handleBatchFileSelect(file) {
-            batchFile = file;
-            batchFileName.textContent = `Selected: ${file.name}`;
-            batchFileName.style.display = 'block';
-            batchProcessBtn.disabled = false;
+            try {
+                AppState.batchFile = file;
+                if (batchFileName) {
+                    batchFileName.textContent = `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+                    batchFileName.style.display = 'block';
+                }
+                if (batchProcessBtn) batchProcessBtn.disabled = false;
+                showAlert('File selected successfully. Click "Find Best Match Controls" to process.', true, 'success');
+            } catch (error) {
+                console.error('Error handling file selection:', error);
+                showModal(
+                    'File Selection Error',
+                    'An error occurred while selecting the file. Please try again or select a different file.',
+                    'error'
+                );
+            }
         }
 
         function processBatchFile() {
-            if (!batchFile) {
-                showAlert('Please select an Excel file first', true, 'error');
+            if (!AppState.batchFile) {
+                showModal(
+                    'No File Selected',
+                    'Please select an Excel file before processing. Click "Choose Excel File" to browse and select your file.',
+                    'warning'
+                );
+                return;
+            }
+
+            // Prevent duplicate requests
+            if (AppState.activeRequests.has('batch-process')) {
+                showAlert('Processing already in progress. Please wait...', true, 'info');
                 return;
             }
 
             const formData = new FormData();
-            formData.append('file', batchFile);
+            formData.append('file', AppState.batchFile);
 
-            batchLoading.style.display = 'block';
-            batchProcessBtn.disabled = true;
+            if (batchLoading) batchLoading.style.display = 'block';
+            if (batchProcessBtn) batchProcessBtn.disabled = true;
             showAlert('', false);
+
+            AppState.activeRequests.add('batch-process');
 
             fetch('/api/batch-process/', {
                 method: 'POST',
@@ -698,59 +837,89 @@
                 }
             })
             .then(response => {
-                batchLoading.style.display = 'none';
-                batchProcessBtn.disabled = false;
+                if (batchLoading) batchLoading.style.display = 'none';
+                if (batchProcessBtn) batchProcessBtn.disabled = false;
+                AppState.activeRequests.delete('batch-process');
                 
                 if (response.ok) {
                     return response.json().then(data => {
                         if (data.error) {
-                            showAlert(`Error: ${data.error}`, true, 'error');
-                            document.getElementById('resultsSection').style.display = 'none';
+                            showModal(
+                                'Processing Error',
+                                `The system encountered an error while processing your file: ${data.error}. Please verify that your Excel file contains the required tabs (Tab 4 and Tab 2) and try again.`,
+                                'error'
+                            );
+                            const resultsSection = document.getElementById('resultsSection');
+                            if (resultsSection) resultsSection.style.display = 'none';
                             return;
                         }
                         
                         if (data.success) {
-                            // Store download URL for later use
-                            window.lastDownloadUrl = data.download_url;
-                            window.lastFilename = data.filename || 'matched_controls.xlsx';
+                            AppState.lastDownloadUrl = data.download_url;
+                            AppState.lastFilename = data.filename || 'matched_controls.xlsx';
                             
-                            // Display results in table
                             displayResultsTable(data.results || []);
                             
-                            // Show results section and download button
-                            document.getElementById('resultsSection').style.display = 'block';
-                            document.getElementById('downloadBtn').style.display = 'inline-block';
+                            const resultsSection = document.getElementById('resultsSection');
+                            const downloadBtn = document.getElementById('downloadBtn');
+                            if (resultsSection) resultsSection.style.display = 'block';
+                            if (downloadBtn) downloadBtn.style.display = 'inline-block';
                             
-                            showAlert(data.message || 'File processed successfully!', true, 'success');
-                            
-                            // Scroll to results
-                            setTimeout(() => {
-                                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                            }, 100);
+                            const resultCount = (data.results || []).length;
+                            showModal(
+                                'Processing Complete',
+                                `Your file has been processed successfully! Found ${resultCount} matched control(s). You can review the results in the table below and download the complete results as an Excel file.`,
+                                'success',
+                                'View Results',
+                                () => {
+                                    if (resultsSection) {
+                                        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                    }
+                                }
+                            );
                         }
                     });
                 } else {
                     return response.json().then(errorData => {
-                        showAlert(errorData.error || 'Batch processing failed.', true, 'error');
-                        document.getElementById('resultsSection').style.display = 'none';
+                        showModal(
+                            'Processing Failed',
+                            errorData.error || 'The system was unable to process your file. Please ensure your Excel file is properly formatted with Tab 4 (Control Inventory) and Tab 2 (Risk Taxonomy), then try again.',
+                            'error'
+                        );
+                        const resultsSection = document.getElementById('resultsSection');
+                        if (resultsSection) resultsSection.style.display = 'none';
                     });
                 }
             })
             .catch(error => {
-                batchLoading.style.display = 'none';
-                batchProcessBtn.disabled = false;
-                showAlert(`Error: ${error.message}`, true, 'error');
+                if (batchLoading) batchLoading.style.display = 'none';
+                if (batchProcessBtn) batchProcessBtn.disabled = false;
+                AppState.activeRequests.delete('batch-process');
+                
+                console.error('Batch processing error:', error);
+                showModal(
+                    'Network Error',
+                    'Unable to connect to the server. Please check your internet connection and try again. If the problem persists, please contact support.',
+                    'error'
+                );
             });
         }
 
+        // Optimized table rendering with document fragments
         function displayResultsTable(results) {
             const tbody = document.getElementById('resultsTableBody');
+            if (!tbody) return;
+            
+            // Clear existing content
             tbody.innerHTML = '';
             
             if (!results || results.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" style="padding: 40px; text-align: center; color: #666;">No results found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" style="padding: 40px; text-align: center; color: var(--text-light);">No results found</td></tr>';
                 return;
             }
+            
+            // Use document fragment for better performance
+            const fragment = document.createDocumentFragment();
             
             // Group results by change request description
             const grouped = {};
@@ -768,12 +937,11 @@
                 
                 matches.forEach((row, matchIdx) => {
                     const tr = document.createElement('tr');
-                    tr.style.borderBottom = '1px solid #e8e8e8';
+                    tr.style.borderBottom = '1px solid var(--border-color)';
                     if (matchIdx === 0) {
                         tr.style.borderTop = '2px solid #ddd';
                     }
                     
-                    // Highlight top match
                     const isTopMatch = row['Match_Rank'] === '1' || row['Match_Rank'] === 1;
                     if (isTopMatch) {
                         tr.style.backgroundColor = '#f0f7ff';
@@ -785,7 +953,7 @@
                         const changeRequestCell = document.createElement('td');
                         changeRequestCell.style.padding = '15px 12px';
                         changeRequestCell.style.verticalAlign = 'top';
-                        changeRequestCell.textContent = changeDesc; // Show full text without truncation
+                        changeRequestCell.textContent = changeDesc;
                         changeRequestCell.setAttribute('rowspan', matches.length);
                         changeRequestCell.style.fontWeight = '500';
                         changeRequestCell.style.maxWidth = '400px';
@@ -810,10 +978,8 @@
                     // Control Name
                     const controlNameCell = document.createElement('td');
                     controlNameCell.style.padding = '15px 12px';
-                    controlNameCell.textContent = (row['Match_Control Name'] || row['Match_Control Name '] || '-').substring(0, 50);
-                    if ((row['Match_Control Name'] || row['Match_Control Name '] || '').length > 50) {
-                        controlNameCell.textContent += '...';
-                    }
+                    const controlName = row['Match_Control Name'] || row['Match_Control Name '] || '-';
+                    controlNameCell.textContent = controlName.length > 50 ? controlName.substring(0, 50) + '...' : controlName;
                     tr.appendChild(controlNameCell);
                     
                     // Matched Control Description
@@ -821,7 +987,7 @@
                     descCell.style.padding = '15px 12px';
                     descCell.style.maxWidth = '350px';
                     const matchedDesc = row['Match_Control Description'] || row['Match_Control Description '] || '-';
-                    descCell.textContent = matchedDesc; // Show full text
+                    descCell.textContent = matchedDesc;
                     descCell.style.wordWrap = 'break-word';
                     descCell.style.whiteSpace = 'normal';
                     tr.appendChild(descCell);
@@ -832,14 +998,15 @@
                     scoreCell.style.textAlign = 'center';
                     const score = parseFloat(row['Similarity_Score'] || 0);
                     const percentage = row['Similarity_Percentage'] || (score * 100).toFixed(2) + '%';
-                    scoreCell.innerHTML = `<span style="display: inline-block; background: ${score >= 0.7 ? '#4caf50' : score >= 0.5 ? '#ff9800' : '#f44336'}; color: white; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9em;">${percentage}</span>`;
+                    const scoreColor = score >= 0.7 ? '#28a745' : score >= 0.5 ? '#ff9800' : '#f44336';
+                    scoreCell.innerHTML = `<span style="display: inline-block; background: ${scoreColor}; color: white; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9em;">${percentage}</span>`;
                     tr.appendChild(scoreCell);
                     
                     // Why Matched
                     const whyCell = document.createElement('td');
                     whyCell.style.padding = '15px 12px';
                     whyCell.style.maxWidth = '350px';
-                    whyCell.innerHTML = `<span style="font-size: 0.9em; line-height: 1.5; color: #555;">${row['Match_Explanation'] || '-'}</span>`;
+                    whyCell.innerHTML = `<span style="font-size: 0.9em; line-height: 1.5; color: var(--text-secondary);">${row['Match_Explanation'] || '-'}</span>`;
                     tr.appendChild(whyCell);
                     
                     // Control Owner
@@ -854,25 +1021,71 @@
                     riskCatCell.textContent = row['Match_Risk Category'] || row['Match_Risk Category '] || '-';
                     tr.appendChild(riskCatCell);
                     
-                    tbody.appendChild(tr);
+                    fragment.appendChild(tr);
                 });
             });
+            
+            tbody.appendChild(fragment);
         }
 
         function downloadResultsFile() {
-            if (!window.lastDownloadUrl) {
-                showAlert('No file available for download', true, 'error');
+            if (!AppState.lastDownloadUrl) {
+                showModal(
+                    'Download Unavailable',
+                    'No file is available for download. Please process a file first to generate results.',
+                    'warning'
+                );
                 return;
             }
             
-            const a = document.createElement('a');
-            a.href = window.lastDownloadUrl;
-            a.download = window.lastFilename || 'matched_controls.xlsx';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            try {
+                const a = document.createElement('a');
+                a.href = AppState.lastDownloadUrl;
+                a.download = AppState.lastFilename || 'matched_controls.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                showAlert('Download started successfully', true, 'success');
+            } catch (error) {
+                console.error('Download error:', error);
+                showModal(
+                    'Download Error',
+                    'An error occurred while downloading the file. Please try again or contact support if the problem persists.',
+                    'error'
+                );
+            }
         }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            // Cancel any pending requests
+            AppState.activeRequests.clear();
+            // Clear timeouts
+            if (AppState.alertTimeout) {
+                clearTimeout(AppState.alertTimeout);
+            }
+        });
+
+        // Error boundary for unhandled errors
+        window.addEventListener('error', (event) => {
+            console.error('Unhandled error:', event.error);
+            showModal(
+                'Unexpected Error',
+                'An unexpected error occurred. Please refresh the page and try again. If the problem persists, please contact support.',
+                'error'
+            );
+        });
+
+        // Handle unhandled promise rejections
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('Unhandled promise rejection:', event.reason);
+            showModal(
+                'Processing Error',
+                'An error occurred during processing. Please try again. If the problem persists, please contact support.',
+                'error'
+            );
+        });
     </script>
 </body>
 </html>
-
