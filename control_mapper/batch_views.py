@@ -19,7 +19,13 @@ import re
 @require_http_methods(["POST"])
 def batch_process_file(request):
     """
-    Batch process Excel file: Match Tab 4 (Column F) against Tab 2 (Column L), output to "Controls Matched"
+    NEW FLOW: Process control from Tab 4, cell F7 following Non-Financial Risk and Control Change Management requirements:
+    1. Read control description from Tab 4, cell F7
+    2. Match against Tab 2, column L (all controls)
+    3. Display up to 10 best matches on Tab 4 (rows below F7)
+    4. Auto-populate Tab 4 with control attributes from highest match
+    5. Auto-populate Tab 3 with Risk Taxonomy attributes from highest match
+    
     Returns JSON with results data and file download info
     """
     temp_dir = None
@@ -50,22 +56,19 @@ def batch_process_file(request):
         output_filename = f'{base_name}_matched.xlsx'
         
         try:
-            # Process the file
+            # Process the file using NEW FLOW (process_new_flow)
             processor = BatchControlMatcher()
-            process_result = processor.process_excel_file(
+            process_result = processor.process_new_flow(
                 temp_input_path,
                 temp_output_path
             )
             
-            # Handle both old (string) and new (dict) return formats
-            if isinstance(process_result, dict):
-                output_path = process_result['output_path']
-                new_controls_count = process_result.get('new_controls_count', 0)
-                new_controls = process_result.get('new_controls', [])
-            else:
-                output_path = process_result
-                new_controls_count = 0
-                new_controls = []
+            # Handle return format from new flow
+            output_path = process_result['output_path']
+            matches_count = process_result.get('matches_count', 0)
+            best_match_score = process_result.get('best_match_score', 0)
+            tab4_populated = process_result.get('tab4_populated', 0)
+            tab3_populated = process_result.get('tab3_populated', 0)
             
             # Read output file for download
             with open(output_path, 'rb') as f:
@@ -87,37 +90,17 @@ def batch_process_file(request):
             with open(saved_file_path, 'wb') as f:
                 f.write(file_content)
             
-            # Read "Controls Matched" sheet to get results for display
-            results_data = []
-            try:
-                df_results = pd.read_excel(output_path, sheet_name='Controls Matched', 
-                                          header=1, engine='openpyxl')  # Skip first row, row 2 is header
-                df_results = df_results.dropna(how='all')
-                
-                # Convert to list of dictionaries for JSON
-                for _, row in df_results.iterrows():
-                    row_dict = {}
-                    for col in df_results.columns:
-                        val = row[col]
-                        if pd.notna(val):
-                            row_dict[str(col)] = str(val)
-                        else:
-                            row_dict[str(col)] = ''
-                    results_data.append(row_dict)
-            except Exception as e:
-                # If "Controls Matched" sheet not found, that's okay - results will be empty
-                pass
-            
+            # For new flow, matches are written directly to Tab 4, so we don't need to read a separate sheet
+            # Return success message with match information
             return JsonResponse({
                 'success': True,
-                'results': results_data,
-                'columns': list(df_results.columns) if 'df_results' in locals() else [],
-                'total_matches': len(results_data),
-                'new_controls_count': new_controls_count,
-                'new_controls': new_controls,
+                'matches_count': matches_count,
+                'best_match_score': best_match_score,
+                'tab4_populated': tab4_populated,
+                'tab3_populated': tab3_populated,
                 'download_url': f'/api/batch-download/{file_id}/',
                 'filename': output_filename,
-                'message': f'Successfully processed {len(results_data)} matches. Results displayed below and saved to "Controls Matched" sheet.'
+                'message': f'Successfully processed control from Tab 4, cell F7. Found {matches_count} matches. Top 10 matches displayed on Tab 4 (rows below F7). Tab 4 and Tab 3 auto-populated with best match attributes.'
             })
             
         except Exception as e:

@@ -519,10 +519,11 @@
 
             <!-- Batch Processing Section -->
             <div class="batch-section">
-                <div class="batch-section-title">📊 Batch Processing - Change Request Matching</div>
+                <div class="batch-section-title">📊 Control Change Management - New Flow</div>
                 <div class="batch-section-subtitle">
                     Upload your Excel file with Tab 4 (Control Inventory) and Tab 2 (Risk Taxonomy). 
-                    The system will match Control Descriptions from Tab 4 (Column F) against Tab 2 (Column L) and show top 3 matches.
+                    The system will read the control description from Tab 4, cell F7, match it against all controls in Tab 2 (Column L), 
+                    display up to 10 best matches on Tab 4 (rows below F7), and auto-populate Tab 4 and Tab 3 with attributes from the best match.
                 </div>
                 
                 <div class="batch-upload-area" id="batchUploadArea">
@@ -544,7 +545,7 @@
 
                 <div class="loading" id="batchLoading" style="display: none;">
                     <div class="spinner"></div>
-                    <p>Processing your file... Matching controls from Tab 4 against Tab 2...</p>
+                    <p>Processing your file... Reading control from Tab 4, cell F7 and matching against all controls in Tab 2...</p>
                 </div>
 
                 <!-- Results Table Section -->
@@ -856,35 +857,29 @@
                         
                         if (data.success) {
                             AppState.lastDownloadUrl = data.download_url;
-                            AppState.lastFilename = data.filename || 'matched_controls.xlsx';
+                            AppState.lastFilename = data.filename || 'processed_controls.xlsx';
                             
-                            displayResultsTable(data.results || []);
+                            const matchesCount = data.matches_count || 0;
+                            const bestMatchScore = data.best_match_score || 0;
+                            const tab4Populated = data.tab4_populated || 0;
+                            const tab3Populated = data.tab3_populated || 0;
                             
-                            const resultsSection = document.getElementById('resultsSection');
-                            const downloadBtn = document.getElementById('downloadBtn');
-                            if (resultsSection) resultsSection.style.display = 'block';
-                            if (downloadBtn) downloadBtn.style.display = 'inline-block';
-                            
-                            const resultCount = (data.results || []).length;
-                            const newControlsCount = data.new_controls_count || 0;
-                            
-                            // Show modal with information about new controls if any
-                            let modalMessage = `Your file has been processed successfully! Found ${resultCount} matched control(s).`;
-                            
-                            if (newControlsCount > 0) {
-                                modalMessage += `<br><br><strong>⚠️ ${newControlsCount} new control(s) detected</strong> - These controls have no matches in the existing control inventory and may need to be added as new controls. They are marked as "NEW" in the results table.`;
-                            }
-                            
-                            modalMessage += `<br><br>You can review the results in the table below and download the complete results as an Excel file.`;
+                            // Show modal with processing results
+                            let modalMessage = `Your file has been processed successfully!<br><br>`;
+                            modalMessage += `<strong>✓ Found ${matchesCount} matches</strong> - Top 10 matches displayed on Tab 4 (rows below F7)<br>`;
+                            modalMessage += `<strong>✓ Best match score:</strong> ${(bestMatchScore * 100).toFixed(1)}%<br>`;
+                            modalMessage += `<strong>✓ Tab 4 auto-populated:</strong> ${tab4Populated} fields (row 7)<br>`;
+                            modalMessage += `<strong>✓ Tab 3 auto-populated:</strong> ${tab3Populated} fields (row 7)<br><br>`;
+                            modalMessage += `You can download the processed Excel file to see the results.`;
                             
                             showModal(
                                 'Processing Complete',
                                 modalMessage,
-                                newControlsCount > 0 ? 'warning' : 'success',
-                                'View Results',
+                                'success',
+                                'Download File',
                                 () => {
-                                    if (resultsSection) {
-                                        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                    if (AppState.lastDownloadUrl) {
+                                        window.location.href = AppState.lastDownloadUrl;
                                     }
                                 }
                             );
