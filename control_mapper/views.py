@@ -11,6 +11,7 @@ from .models import ControlFile, ControlMatch, ControlRecord
 from .services import ControlMatcher
 from .utils import map_excel_row_to_control_record, get_excel_sheet_names, find_best_sheet_name
 import pandas as pd
+import re
 
 
 def convert_numpy_types(obj):

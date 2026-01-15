@@ -22,7 +22,7 @@ class BatchControlMatcher:
     def __init__(self):
         self.matcher = ControlMatcher()
     
-    def process_excel_file(self, file_path: str, output_path: str = None) -> str:
+    def process_excel_file(self, file_path: str, output_path: str = None):
         """
         Process Excel file:
         1. Read control descriptions from Tab 4, Column F (Control Inventory)
@@ -37,7 +37,10 @@ class BatchControlMatcher:
             output_path: Path for output file (if None, overwrites input)
             
         Returns:
-            Path to output file
+            Dictionary with:
+            - 'output_path': Path to output file
+            - 'new_controls_count': Number of controls with no matches
+            - 'new_controls': List of control descriptions with no matches
         """
         if output_path is None:
             output_path = file_path
@@ -131,6 +134,7 @@ class BatchControlMatcher:
         all_results = []
         processed_count = 0
         skipped_count = 0
+        new_controls = []  # Track controls with no matches
         
         for tab4_desc, tab4_context in tab4_descriptions:
             if not tab4_desc or len(tab4_desc.strip()) < 10:
@@ -142,10 +146,29 @@ class BatchControlMatcher:
             # Find top 3 matches (intelligent matching - returns matches down to 20-30% similarity)
             matches = self.matcher.find_best_match(tab4_desc, top_n=3)
             
-            # Only skip if no matches found at all (all matches below 20% similarity)
-            # The intelligent matcher will return matches down to 20-30% for analyst review
+            # If no matches found, mark as new control
             if not matches:
-                skipped_count += 1
+                # Create a result row indicating this is a new control
+                result_row = {
+                    'Input_Change_Description': tab4_desc,
+                    'Match_Rank': 'NEW',
+                    'Similarity_Score': 0.0,
+                    'Similarity_Percentage': '0%',
+                    'Match_Explanation': 'This is a new control - no matches found in existing control inventory.',
+                }
+                
+                # Add Tab 4 context if available
+                if tab4_context:
+                    for key, val in tab4_context.items():
+                        if pd.notna(val) and str(val).strip():
+                            result_row[f'Input_{key}'] = str(val).strip()
+                
+                # Add empty match columns to maintain structure
+                for col in df_tab2.columns:
+                    result_row[f'Match_{col}'] = 'N/A - New Control'
+                
+                all_results.append(result_row)
+                new_controls.append(tab4_desc)
                 continue
             
             # Process each of the top 3 matches
@@ -222,7 +245,14 @@ class BatchControlMatcher:
         wb.save(output_path)
         wb.close()
         
-        return output_path
+        # Return output path and new controls info
+        result_info = {
+            'output_path': output_path,
+            'new_controls_count': len(new_controls),
+            'new_controls': new_controls
+        }
+        
+        return result_info
     
     def _find_sheet_name(self, available_sheets: list, preferred_names: list) -> str:
         """Find the best matching sheet name from available sheets"""

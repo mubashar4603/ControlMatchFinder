@@ -52,10 +52,20 @@ def batch_process_file(request):
         try:
             # Process the file
             processor = BatchControlMatcher()
-            output_path = processor.process_excel_file(
+            process_result = processor.process_excel_file(
                 temp_input_path,
                 temp_output_path
             )
+            
+            # Handle both old (string) and new (dict) return formats
+            if isinstance(process_result, dict):
+                output_path = process_result['output_path']
+                new_controls_count = process_result.get('new_controls_count', 0)
+                new_controls = process_result.get('new_controls', [])
+            else:
+                output_path = process_result
+                new_controls_count = 0
+                new_controls = []
             
             # Read output file for download
             with open(output_path, 'rb') as f:
@@ -103,6 +113,8 @@ def batch_process_file(request):
                 'results': results_data,
                 'columns': list(df_results.columns) if 'df_results' in locals() else [],
                 'total_matches': len(results_data),
+                'new_controls_count': new_controls_count,
+                'new_controls': new_controls,
                 'download_url': f'/api/batch-download/{file_id}/',
                 'filename': output_filename,
                 'message': f'Successfully processed {len(results_data)} matches. Results displayed below and saved to "Controls Matched" sheet.'

@@ -866,10 +866,21 @@
                             if (downloadBtn) downloadBtn.style.display = 'inline-block';
                             
                             const resultCount = (data.results || []).length;
+                            const newControlsCount = data.new_controls_count || 0;
+                            
+                            // Show modal with information about new controls if any
+                            let modalMessage = `Your file has been processed successfully! Found ${resultCount} matched control(s).`;
+                            
+                            if (newControlsCount > 0) {
+                                modalMessage += `<br><br><strong>⚠️ ${newControlsCount} new control(s) detected</strong> - These controls have no matches in the existing control inventory and may need to be added as new controls. They are marked as "NEW" in the results table.`;
+                            }
+                            
+                            modalMessage += `<br><br>You can review the results in the table below and download the complete results as an Excel file.`;
+                            
                             showModal(
                                 'Processing Complete',
-                                `Your file has been processed successfully! Found ${resultCount} matched control(s). You can review the results in the table below and download the complete results as an Excel file.`,
-                                'success',
+                                modalMessage,
+                                newControlsCount > 0 ? 'warning' : 'success',
                                 'View Results',
                                 () => {
                                     if (resultsSection) {
@@ -943,7 +954,13 @@
                     }
                     
                     const isTopMatch = row['Match_Rank'] === '1' || row['Match_Rank'] === 1;
-                    if (isTopMatch) {
+                    const isNewControl = row['Match_Rank'] === 'NEW' || row['Match_Rank'] === 'New Control';
+                    
+                    if (isNewControl) {
+                        tr.style.backgroundColor = '#fff3cd';
+                        tr.style.fontWeight = '500';
+                        tr.style.borderLeft = '4px solid #ff9800';
+                    } else if (isTopMatch) {
                         tr.style.backgroundColor = '#f0f7ff';
                         tr.style.fontWeight = '500';
                     }
@@ -966,7 +983,20 @@
                     const rankCell = document.createElement('td');
                     rankCell.style.padding = '15px 12px';
                     rankCell.style.textAlign = 'center';
-                    rankCell.innerHTML = `<span style="display: inline-block; background: ${isTopMatch ? 'var(--primary-blue)' : '#e0e0e0'}; color: ${isTopMatch ? 'white' : '#333'}; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.9em;">${row['Match_Rank'] || '-'}</span>`;
+                    let rankDisplay = row['Match_Rank'] || '-';
+                    let rankBgColor = '#e0e0e0';
+                    let rankTextColor = '#333';
+                    
+                    if (isNewControl) {
+                        rankDisplay = 'NEW';
+                        rankBgColor = '#ff9800';
+                        rankTextColor = 'white';
+                    } else if (isTopMatch) {
+                        rankBgColor = 'var(--primary-blue)';
+                        rankTextColor = 'white';
+                    }
+                    
+                    rankCell.innerHTML = `<span style="display: inline-block; background: ${rankBgColor}; color: ${rankTextColor}; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.9em;">${rankDisplay}</span>`;
                     tr.appendChild(rankCell);
                     
                     // Control ID
