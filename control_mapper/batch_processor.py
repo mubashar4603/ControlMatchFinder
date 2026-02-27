@@ -12,6 +12,7 @@ import pandas as pd
 import numpy as np
 from openpyxl import load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
 from typing import List, Dict, Tuple, Optional
 from .services import ControlMatcher
 
@@ -254,7 +255,7 @@ class BatchControlMatcher:
         
         return result_info
     
-    def process_new_flow(self, file_path: str, output_path: str = None):
+    def process_new_flow(self, file_path: str, output_path: str = None, auto_populate: bool = True):
         """
         NEW FLOW: Process control from Tab 4, cell F7 following Non-Financial Risk and Control Change Management requirements:
         
@@ -264,28 +265,22 @@ class BatchControlMatcher:
            c) Score the regressions to identify which control descriptions most closely resemble the new control
            d) Display up to 10 best fit control descriptions, control names, and control IDs on Tab 4 (rows below F7)
         
-        2. Auto-populate Tab 4 (row 7):
-           a) Select data attributes from the highest scoring control description row in Tab 2
-           b) Populate un-highlighted cells on Tab 4 under: Product, Operational Process, Key Control, 
-              Control Owner, Control State, Control Type, Frequency, Level of Automation, 
-              Merged Control, Partner Risk, SOX Flag
-        
-        3. Auto-populate Tab 3 (row 7):
-           a) Select data attributes associated with Risk Taxonomy from highest scoring row in Tab 2
-           b) Populate un-highlighted cells on Tab 3 under: Product, Operational Process, Risk ID, 
-              Risk Category, Risk Statement, Inherent Risk, Residual Risk, Regulations (Federal, State)
+        2. If auto_populate=True: Auto-populate Tab 4 (row 7) and Tab 3 (row 7) with highest scoring match.
+           If auto_populate=False: Only write top 10 to Tab 4; user must accept a match to populate Tab 3/Tab 4 row 7.
         
         Args:
             file_path: Path to input Excel file
             output_path: Path for output file (if None, overwrites input)
+            auto_populate: If True, populate Tab 4 row 7 and Tab 3 row 7 with best match. If False, only write top 10 to Tab 4.
             
         Returns:
             Dictionary with:
             - 'output_path': Path to output file
             - 'matches_count': Number of matches found and displayed
             - 'best_match_score': Similarity score of best match
-            - 'tab4_populated': Number of fields auto-populated in Tab 4
-            - 'tab3_populated': Number of fields auto-populated in Tab 3
+            - 'tab4_populated': Number of fields auto-populated in Tab 4 (0 if auto_populate=False)
+            - 'tab3_populated': Number of fields auto-populated in Tab 3 (0 if auto_populate=False)
+            - 'matches_list': List of dicts with control_id, control_name, description, similarity_score for each match (for Accept flow)
         """
         if output_path is None:
             output_path = file_path
@@ -391,29 +386,82 @@ class BatchControlMatcher:
         if not matches:
             raise ValueError("No matches found for the control description in Tab 4, cell F7")
         
-        # Get the highest scoring match for auto-population
-        best_match = matches[0]
-        best_matched_row = self._get_matched_row(df_tab2, best_match, tab2_desc_col)
+        # Build matches_list for API (control_id, control_name, control_owner, description, similarity_score)
+        tab2_name_col = None
+        tab2_id_col = None
+        for col in df_tab2.columns:
+            col_lower = str(col).lower()
+            if 'control name' in col_lower or ('name' in col_lower and 'control' in col_lower):
+                tab2_name_col = col
+            elif 'control id' in col_lower or 'control_id' in col_lower:
+                tab2_id_col = col
+
+        matches_list = []
+        for match in matches[:10]:
+            matched_row = self._get_matched_row(df_tab2, match, tab2_desc_col)
+            if matched_row is None:
+                continue
+            # Control ID: try exact column first, then any column containing "control" and "id" (not "description")
+            cid = ''
+            if tab2_id_col and tab2_id_col in matched_row.index and pd.notna(matched_row[tab2_id_col]):
+                cid = self._normalize_control_id(matched_row[tab2_id_col])
+            if not cid:
+                cid = self._get_value_from_row_by_patterns(
+                    matched_row,
+                    include_any=[],
+                    exclude_any=['description'],
+                    include_all=['control', 'id'],
+                    normalize_id=True,
+                )
+            cname = ''
+            if tab2_name_col and tab2_name_col in matched_row.index and pd.notna(matched_row[tab2_name_col]):
+                cname = str(matched_row[tab2_name_col]).strip()
+            # Control Owner: try any column containing "owner" or "assigned"
+            control_owner = self._get_value_from_row_by_patterns(
+                matched_row, include_any=['owner', 'assigned'], exclude_any=[]
+            )
+            desc = ''
+            if pd.notna(matched_row[tab2_desc_col]):
+                desc = str(matched_row[tab2_desc_col]).strip()
+            score = float(match.get('similarity_score', 0))
+            try:
+                tab2_row_index = int(df_tab2.index.get_loc(matched_row.name))
+            except (ValueError, KeyError, TypeError):
+                tab2_row_index = None
+            matches_list.append({
+                'control_id': cid,
+                'control_name': cname,
+                'control_owner': control_owner,
+                'description': desc,
+                'similarity_score': score,
+                'tab2_row_index': tab2_row_index,
+            })
         
-        if best_matched_row is None:
-            raise ValueError("Could not retrieve matched row data for best match")
+        tab4_populated = 0
+        tab3_populated = 0
         
-        # Step 2: Auto-populate Tab 4 (row 7) with control attributes from highest scoring match
-        tab4_populated = self._populate_tab4(ws_tab4, 7, best_matched_row, df_tab2)
-        
-        # Step 3: Auto-populate Tab 3 (row 7, below headers in row 6) with Risk Taxonomy attributes from highest scoring match
-        # Debug: Print available columns in Tab 2 for troubleshooting
-        if self.matcher.enable_logging:
-            print(f"Available columns in Tab 2: {list(df_tab2.columns)}")
-            print(f"Sample row data keys: {list(best_matched_row.index)}")
-        
-        tab3_populated = self._populate_tab3(ws_tab3, 7, best_matched_row, df_tab2)
+        if auto_populate:
+            # Get the highest scoring match for auto-population
+            best_match = matches[0]
+            best_matched_row = self._get_matched_row(df_tab2, best_match, tab2_desc_col)
+            
+            if best_matched_row is not None:
+                # Step 2: Auto-populate Tab 4 (row 7) with control attributes from highest scoring match
+                tab4_populated = self._populate_tab4(ws_tab4, 7, best_matched_row, df_tab2)
+                
+                # Step 3: Auto-populate Tab 3 (row 7, below headers in row 6) with Risk Taxonomy attributes from highest scoring match
+                if self.matcher.enable_logging:
+                    print(f"Available columns in Tab 2: {list(df_tab2.columns)}")
+                    print(f"Sample row data keys: {list(best_matched_row.index)}")
+                
+                tab3_populated = self._populate_tab3(ws_tab3, 7, best_matched_row, df_tab2)
         
         # Step 1d: Display up to 10 best fit matches on Tab 4 (rows below F7, starting from row 8)
-        # Find columns for Control Description, Control Name, and Control ID in Tab 4
+        # Detect Tab 4 header row (may be 2, 5, or 6 depending on template) so data goes under the right columns
+        tab4_header_row = self._detect_tab4_header_row(ws_tab4)
         tab4_headers = {}
         for col_idx in range(1, ws_tab4.max_column + 1):
-            header_cell = ws_tab4.cell(row=2, column=col_idx)
+            header_cell = ws_tab4.cell(row=tab4_header_row, column=col_idx)
             if header_cell.value:
                 header_name = str(header_cell.value).strip()
                 tab4_headers[header_name] = col_idx
@@ -439,7 +487,7 @@ class BatchControlMatcher:
         if desc_col_tab4 is None:
             desc_col_tab4 = 6  # Column F
         
-        # Find Control Name and Control ID columns in Tab 2 for extraction
+        # Find Control Name and Control ID columns in Tab 2 for writing match rows
         tab2_name_col = None
         tab2_id_col = None
         for col in df_tab2.columns:
@@ -449,69 +497,52 @@ class BatchControlMatcher:
             elif 'control id' in col_lower or 'control_id' in col_lower:
                 tab2_id_col = col
         
-        # Write matches starting from row 8 (below F7)
+        # Helper: get or create Tab 4 column index for a Tab 2 column name (match by header, or add new column)
+        def get_or_create_tab4_col(tab2_col_name: str) -> int:
+            name_str = str(tab2_col_name).strip()
+            name_lower = name_str.lower()
+            name_norm = name_lower.replace('&', 'and').replace(',', '').replace('(', '').replace(')', '').replace('-', ' ')
+            for h, idx in tab4_headers.items():
+                h_lower = str(h).strip().lower()
+                h_norm = h_lower.replace('&', 'and').replace(',', '').replace('(', '').replace(')', '').replace('-', ' ')
+                if h_lower == name_lower or h_norm == name_norm:
+                    return idx
+            new_idx = ws_tab4.max_column + 1
+            ws_tab4.cell(row=tab4_header_row, column=new_idx).value = name_str
+            tab4_headers[name_str] = new_idx
+            return new_idx
+
+        # Write matches starting from row 8 (below F7) — each match row gets ALL Tab 2 columns + Similarity Score
         start_row = 8
         matches_written = 0
-        
+
         for match_idx, match in enumerate(matches[:10], start=0):
             matched_row = self._get_matched_row(df_tab2, match, tab2_desc_col)
-            
+
             if matched_row is None:
                 continue
-            
+
             current_row = start_row + match_idx
-            
-            # Write Control Description (from Tab 2, column L)
-            if desc_col_tab4:
-                desc_value = matched_row[tab2_desc_col] if pd.notna(matched_row[tab2_desc_col]) else ''
-                ws_tab4.cell(row=current_row, column=desc_col_tab4).value = str(desc_value) if desc_value else ''
-            
-            # Write Control Name
-            control_name = ''
-            if tab2_name_col and tab2_name_col in matched_row.index:
-                if pd.notna(matched_row[tab2_name_col]):
-                    control_name = str(matched_row[tab2_name_col]).strip()
-            
-            if name_col_tab4:
-                ws_tab4.cell(row=current_row, column=name_col_tab4).value = control_name
-            else:
-                # Create Control Name column if it doesn't exist
-                new_col_idx = ws_tab4.max_column + 1
-                ws_tab4.cell(row=2, column=new_col_idx).value = 'Control Name'
-                name_col_tab4 = new_col_idx
-                tab4_headers['Control Name'] = new_col_idx
-                ws_tab4.cell(row=current_row, column=name_col_tab4).value = control_name
-            
-            # Write Control ID
-            control_id = ''
-            if tab2_id_col and tab2_id_col in matched_row.index:
-                if pd.notna(matched_row[tab2_id_col]):
-                    control_id = str(matched_row[tab2_id_col]).strip()
-            
-            if id_col_tab4:
-                ws_tab4.cell(row=current_row, column=id_col_tab4).value = control_id
-            else:
-                # Create Control ID column if it doesn't exist
-                new_col_idx = ws_tab4.max_column + 1
-                ws_tab4.cell(row=2, column=new_col_idx).value = 'Control ID'
-                id_col_tab4 = new_col_idx
-                tab4_headers['Control ID'] = new_col_idx
-                ws_tab4.cell(row=current_row, column=id_col_tab4).value = control_id
-            
-            # Write Similarity Score
+
+            # Write ALL Tab 2 columns for this match so each row has full control data (Product, Operational Process, Control ID, Name, Description, Owner, etc.)
+            for tab2_col in df_tab2.columns:
+                col_idx = get_or_create_tab4_col(tab2_col)
+                val = matched_row.get(tab2_col)
+                if pd.notna(val):
+                    s = str(val).strip()
+                    if s and s.lower() not in ('nan', 'none', ''):
+                        ws_tab4.cell(row=current_row, column=col_idx).value = s
+                else:
+                    ws_tab4.cell(row=current_row, column=col_idx).value = ''
+
+            # Write Similarity Score (not from Tab 2 — we add it for match ranking)
             similarity_score = match.get('similarity_score', 0)
             similarity_percentage = f"{(similarity_score * 100):.2f}%"
-            
-            if score_col_tab4:
-                ws_tab4.cell(row=current_row, column=score_col_tab4).value = similarity_percentage
-            else:
-                # Create Similarity Score column if it doesn't exist
-                new_col_idx = ws_tab4.max_column + 1
-                ws_tab4.cell(row=2, column=new_col_idx).value = 'Similarity Score'
-                score_col_tab4 = new_col_idx
-                tab4_headers['Similarity Score'] = new_col_idx
-                ws_tab4.cell(row=current_row, column=score_col_tab4).value = similarity_percentage
-            
+            score_col = score_col_tab4 or get_or_create_tab4_col('Similarity Score')
+            if score_col_tab4 is None:
+                score_col_tab4 = score_col
+            ws_tab4.cell(row=current_row, column=score_col).value = similarity_percentage
+
             matches_written += 1
         
         # Save workbook
@@ -522,12 +553,386 @@ class BatchControlMatcher:
         result_info = {
             'output_path': output_path,
             'matches_count': matches_written,
-            'best_match_score': float(best_match.get('similarity_score', 0)),
+            'best_match_score': float(matches[0].get('similarity_score', 0)) if matches else 0,
             'tab4_populated': tab4_populated,
-            'tab3_populated': tab3_populated
+            'tab3_populated': tab3_populated,
+            'matches_list': matches_list,
+            'input_control_description': control_description,
         }
         
         return result_info
+    
+    def _normalize_control_id(self, value) -> str:
+        """Normalize control ID so 824420.0 (float) and 824420 (int/str) compare equal."""
+        if value is None or (isinstance(value, float) and pd.isna(value)):
+            return ''
+        s = str(value).strip()
+        if not s:
+            return ''
+        try:
+            f = float(s)
+            if f == int(f):
+                return str(int(f))
+        except (ValueError, TypeError):
+            pass
+        return s
+
+    def _get_value_from_row_by_patterns(
+        self,
+        row: pd.Series,
+        include_any: List[str],
+        exclude_any: Optional[List[str]] = None,
+        include_all: Optional[List[str]] = None,
+        normalize_id: bool = False,
+    ) -> str:
+        """
+        Return the first non-empty value from row where the column name (lower) matches.
+        - include_any: column must contain at least one of these (e.g. ['owner', 'assigned']).
+        - include_all: if set, column must contain all of these (e.g. ['control', 'id'] for Control ID).
+        - exclude_any: column must not contain any of these (e.g. ['description']).
+        """
+        exclude_any = exclude_any or []
+        include_all = include_all or []
+        for k in row.index:
+            k_lower = str(k).lower()
+            if any(p in k_lower for p in exclude_any):
+                continue
+            if include_all and not all(p in k_lower for p in include_all):
+                continue
+            if include_any and not any(p in k_lower for p in include_any):
+                continue
+            v = row[k]
+            if pd.isna(v) or not str(v).strip():
+                continue
+            s = str(v).strip()
+            if normalize_id:
+                s = self._normalize_control_id(v) or s
+            return s
+        return ''
+
+    def apply_accepted_match_to_file(
+        self,
+        file_path: str,
+        output_path: str,
+        control_id: str,
+        tab2_row_index: int = None,
+        selected_match: dict = None,
+    ):
+        """
+        Populate Tab 4 row 7 and Tab 3 row 7 with the row from Tab 2 that has the given control_id.
+        Also populate the 'Controls Matched' sheet with full Tab 2 columns + Similarity Score.
+        Used when user clicks Accept on one of the top 10 matches.
+        If tab2_row_index is provided (from matches_list), use it to get the row directly for reliability.
+        selected_match: optional dict from matches_list (for similarity_score in Controls Matched).
+        """
+        df_tab2 = pd.read_excel(file_path, sheet_name=None, header=1, engine='openpyxl')
+        tab2_sheet_name = None
+        for name in ['Tab 2 - Risk Taxonomy', 'Tab 2', 'Risk Taxonomy']:
+            if name in df_tab2:
+                tab2_sheet_name = name
+                break
+        if not tab2_sheet_name:
+            raise ValueError("Tab 2 not found")
+        
+        df_tab2 = df_tab2[tab2_sheet_name].dropna(how='all')
+        tab2_desc_col = self._find_description_column(df_tab2)
+        if not tab2_desc_col:
+            raise ValueError("Control Description column not found in Tab 2")
+        
+        matched_row = None
+        # 1) Prefer row index from when we built the match list (avoids column name/type issues)
+        if tab2_row_index is not None and 0 <= tab2_row_index < len(df_tab2):
+            try:
+                matched_row = df_tab2.iloc[tab2_row_index]
+            except (IndexError, KeyError):
+                pass
+        # 2) Fallback: find row by control_id (normalize so 824420.0 in Excel matches "824420")
+        if matched_row is None:
+            control_id_norm = self._normalize_control_id(control_id)
+            if control_id_norm:
+                for col in df_tab2.columns:
+                    if 'control id' in str(col).lower() or 'control_id' in str(col).lower():
+                        try:
+                            for idx, row in df_tab2.iterrows():
+                                if pd.notna(row[col]):
+                                    row_id_norm = self._normalize_control_id(row[col])
+                                    if row_id_norm and row_id_norm == control_id_norm:
+                                        matched_row = row
+                                        break
+                        except (TypeError, KeyError):
+                            continue
+                    if matched_row is not None:
+                        break
+        if matched_row is None:
+            raise ValueError(f"Control ID '{control_id}' not found in Tab 2")
+        
+        wb = load_workbook(file_path)
+        available_sheets = wb.sheetnames
+        
+        tab4_sheet_name = self._find_sheet_name(available_sheets, ['Tab 4 - Control Inventory', 'Tab 4', 'Control Inventory', 'Tab 4- Control Inventory'])
+        tab3_sheet_name = self._find_sheet_name(available_sheets, ['Tab 3', 'Tab 3 - Risk Taxonomy', 'Tab 3 - Risk Inventory', 'Risk Taxonomy Tab 3'])
+        if not tab4_sheet_name:
+            raise ValueError("Tab 4 not found")
+        
+        ws_tab4 = wb[tab4_sheet_name]
+        if tab3_sheet_name:
+            ws_tab3 = wb[tab3_sheet_name]
+        else:
+            ws_tab3 = wb.create_sheet('Tab 3')
+        
+        tab4_populated = self._populate_tab4(ws_tab4, 7, matched_row, df_tab2)
+        tab3_populated = self._populate_tab3(ws_tab3, 7, matched_row, df_tab2)
+        
+        # Populate "Controls Matched" sheet with full Tab 2 row for the accepted match
+        controls_matched_sheet_name = 'Controls Matched'
+        ws_controls_matched = wb[controls_matched_sheet_name] if controls_matched_sheet_name in wb.sheetnames else wb.create_sheet(controls_matched_sheet_name)
+        match_dict = {
+            'control_id': control_id,
+            'tab2_row_index': tab2_row_index,
+            'similarity_score': (selected_match or {}).get('similarity_score'),
+        }
+        self._populate_controls_matched_sheet(ws_controls_matched, df_tab2, [match_dict], [0])
+        
+        wb.save(output_path)
+        wb.close()
+        
+        return {'tab4_populated': tab4_populated, 'tab3_populated': tab3_populated}
+
+    def _resolve_match_to_tab2_row(self, df_tab2: pd.DataFrame, match_dict: dict):
+        """Get the Tab 2 row (Series) for a match dict. Returns None if not found."""
+        control_id = match_dict.get('control_id', '')
+        tab2_row_index = match_dict.get('tab2_row_index')
+        if tab2_row_index is not None:
+            try:
+                idx = int(tab2_row_index)
+                if 0 <= idx < len(df_tab2):
+                    return df_tab2.iloc[idx]
+            except (TypeError, ValueError, IndexError, KeyError):
+                pass
+        control_id_norm = self._normalize_control_id(control_id)
+        if not control_id_norm:
+            return None
+        for col in df_tab2.columns:
+            if 'control id' in str(col).lower() or 'control_id' in str(col).lower():
+                try:
+                    for _, row in df_tab2.iterrows():
+                        if pd.notna(row[col]):
+                            row_id_norm = self._normalize_control_id(row[col])
+                            if row_id_norm and row_id_norm == control_id_norm:
+                                return row
+                except (TypeError, KeyError):
+                    continue
+        return None
+
+    def _resolve_tab2_cell_value(
+        self,
+        matched_row: pd.Series,
+        col_name: str,
+        current_val,
+        match_dict: Optional[dict] = None,
+    ) -> Optional[object]:
+        """
+        Resolve cell value from Tab 2 when the exact column name is missing or empty.
+        Tries Tab 2 column name variants (e.g. Control Owner, Regulation Control ID) and
+        match dict (e.g. control_id from the match).
+        """
+        if current_val is not None and not (isinstance(current_val, str) and not current_val.strip()):
+            return current_val
+        col_lower = str(col_name).lower().strip()
+
+        # Control ID: use match dict first, then any Tab 2 column containing "control" and "id" (not "description")
+        if 'control' in col_lower and 'id' in col_lower and 'description' not in col_lower:
+            if match_dict:
+                cid = match_dict.get('control_id')
+                if cid is not None and str(cid).strip():
+                    return str(cid).strip()
+            for k in matched_row.index:
+                k_lower = str(k).lower()
+                if 'control' in k_lower and 'id' in k_lower and 'description' not in k_lower:
+                    v = matched_row[k]
+                    if pd.notna(v) and str(v).strip():
+                        return self._normalize_control_id(v) or str(v).strip()
+        # Control Owner: use match dict first, then any Tab 2 column containing "owner" or "assigned"
+        if 'owner' in col_lower or 'assigned' in col_lower:
+            if match_dict:
+                owner_val = match_dict.get('control_owner')
+                if owner_val is not None and str(owner_val).strip():
+                    return str(owner_val).strip()
+            for k in matched_row.index:
+                k_lower = str(k).lower()
+                if 'owner' in k_lower or 'assigned' in k_lower:
+                    v = matched_row[k]
+                    if pd.notna(v) and str(v).strip():
+                        return str(v).strip()
+        return current_val
+
+    def apply_accepted_matches_to_file(
+        self, file_path: str, output_path: str, matches_list: list, accepted_match_indices: list
+    ):
+        """
+        Populate Tab 4 and Tab 3 with multiple accepted matches.
+        First accepted -> row 7, second -> row 8, third -> row 9, etc.
+        """
+        if not accepted_match_indices:
+            return {'tab4_populated': 0, 'tab3_populated': 0, 'rows_populated': 0}
+        df_all = pd.read_excel(file_path, sheet_name=None, header=1, engine='openpyxl')
+        tab2_sheet_name = None
+        for name in ['Tab 2 - Risk Taxonomy', 'Tab 2', 'Risk Taxonomy']:
+            if name in df_all:
+                tab2_sheet_name = name
+                break
+        if not tab2_sheet_name:
+            raise ValueError("Tab 2 not found")
+        df_tab2 = df_all[tab2_sheet_name].dropna(how='all')
+        tab2_desc_col = self._find_description_column(df_tab2)
+        if not tab2_desc_col:
+            raise ValueError("Control Description column not found in Tab 2")
+        wb = load_workbook(file_path)
+        available_sheets = wb.sheetnames
+        tab4_sheet_name = self._find_sheet_name(available_sheets, ['Tab 4 - Control Inventory', 'Tab 4', 'Control Inventory', 'Tab 4- Control Inventory'])
+        tab3_sheet_name = self._find_sheet_name(available_sheets, ['Tab 3', 'Tab 3 - Risk Taxonomy', 'Tab 3 - Risk Inventory', 'Risk Taxonomy Tab 3'])
+        if not tab4_sheet_name:
+            raise ValueError("Tab 4 not found")
+        ws_tab4 = wb[tab4_sheet_name]
+        ws_tab3 = wb[tab3_sheet_name] if tab3_sheet_name else wb.create_sheet('Tab 3')
+        tab4_total = 0
+        tab3_total = 0
+        for i, match_idx in enumerate(accepted_match_indices):
+            if match_idx < 0 or match_idx >= len(matches_list):
+                continue
+            selected = matches_list[match_idx]
+            matched_row = self._resolve_match_to_tab2_row(df_tab2, selected)
+            if matched_row is None:
+                continue
+            excel_row = 7 + i
+            tab4_total += self._populate_tab4(ws_tab4, excel_row, matched_row, df_tab2)
+            tab3_total += self._populate_tab3(ws_tab3, excel_row, matched_row, df_tab2)
+        # Populate "Controls Matched" sheet with full Tab 2 columns for all accepted matches
+        controls_matched_sheet_name = 'Controls Matched'
+        ws_controls_matched = wb[controls_matched_sheet_name] if controls_matched_sheet_name in wb.sheetnames else wb.create_sheet(controls_matched_sheet_name)
+        self._populate_controls_matched_sheet(ws_controls_matched, df_tab2, matches_list, accepted_match_indices)
+
+        wb.save(output_path)
+        wb.close()
+        return {
+            'tab4_populated': tab4_total,
+            'tab3_populated': tab3_total,
+            'rows_populated': len(accepted_match_indices),
+            'controls_matched_populated': len(accepted_match_indices),
+        }
+    
+    def _populate_controls_matched_sheet(
+        self,
+        ws,
+        df_tab2: pd.DataFrame,
+        matches_list: list,
+        accepted_match_indices: list,
+    ) -> int:
+        """
+        Populate the 'Controls Matched' sheet with all Tab 2 columns (Control ID, Control Name, etc.)
+        plus Similarity Score for each accepted match. Same column structure as Tab 2.
+        Applies wrapping and column widths so descriptions and headers are fully visible (like Tab 2).
+        Tab 2: Control ID is often the first column (unlabeled → pandas "Unnamed: 0"); Control Owner is "Control Owner".
+        """
+        # Include all columns; show first Unnamed column as "Control ID" to match Tab 2
+        tab2_columns = list(df_tab2.columns)
+        first_unnamed_as_control_id = True
+        header_display_names = []
+        for c in tab2_columns:
+            cs = str(c).strip()
+            if (cs.startswith('Unnamed') or cs == '0') and first_unnamed_as_control_id:
+                header_display_names.append('Control ID')
+                first_unnamed_as_control_id = False
+            else:
+                header_display_names.append(str(c))
+        headers = header_display_names + ['Similarity Score']
+        # Clear existing data rows (keep sheet clean when re-downloading with different accepts)
+        if ws.max_row > 1:
+            ws.delete_rows(2, ws.max_row - 1)
+
+        # Style helpers for header (bold, blue background, white text, wrap)
+        header_fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
+        header_font = Font(bold=True, color="FFFFFF", size=11)
+        header_alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        data_alignment = Alignment(wrap_text=True, vertical="top")
+
+        # Write header row (row 1) using display names
+        for col_idx, header in enumerate(headers, start=1):
+            cell = ws.cell(row=1, column=col_idx, value=str(header))
+            cell.font = header_font
+            cell.fill = header_fill
+            cell.alignment = header_alignment
+
+        # Identify description-like columns for wider width and row-height hint
+        def _is_long_text_column(name):
+            n = str(name).lower()
+            return any(k in n for k in ('description', 'statement', 'objective', 'regulation', 'merged'))
+
+        rows_written = 0
+        for i, match_idx in enumerate(accepted_match_indices):
+            if match_idx < 0 or match_idx >= len(matches_list):
+                continue
+            selected = matches_list[match_idx]
+            matched_row = self._resolve_match_to_tab2_row(df_tab2, selected)
+            if matched_row is None:
+                continue
+            excel_row = 2 + i
+            max_cell_len = 0
+            for col_idx, col_name in enumerate(tab2_columns, start=1):
+                display_name = header_display_names[col_idx - 1] if col_idx <= len(header_display_names) else str(col_name)
+                # Prefer match dict for Control ID and Control Owner so accepted values are never missing
+                if display_name == 'Control ID':
+                    val = selected.get('control_id')
+                    if val is not None and str(val).strip():
+                        val = self._normalize_control_id(val) or str(val).strip()
+                    else:
+                        val = matched_row.get(col_name)
+                elif display_name == 'Control Owner':
+                    val = selected.get('control_owner')
+                    if val is None or not str(val).strip():
+                        val = matched_row.get(col_name)
+                    else:
+                        val = str(val).strip()
+                else:
+                    val = matched_row.get(col_name)
+                if pd.isna(val) or (isinstance(val, str) and not val.strip()):
+                    val = self._resolve_tab2_cell_value(matched_row, col_name, val, match_dict=selected)
+                if pd.isna(val):
+                    val = ''
+                elif isinstance(val, (np.integer, np.int64)):
+                    val = int(val)
+                elif isinstance(val, (np.floating, np.float64)):
+                    val = float(val)
+                cell = ws.cell(row=excel_row, column=col_idx, value=val)
+                cell.alignment = data_alignment
+                if isinstance(val, str) and len(val) > max_cell_len:
+                    max_cell_len = len(val)
+            # Similarity Score cell
+            similarity_score = selected.get('similarity_score', 0)
+            score_cell = ws.cell(row=excel_row, column=len(tab2_columns) + 1)
+            score_cell.alignment = data_alignment
+            if isinstance(similarity_score, (int, float)):
+                score_cell.value = round(float(similarity_score) * 100, 2)
+            else:
+                score_cell.value = similarity_score
+            # Row height: allow wrapped text to show (roughly 15 points per line; cap at 409)
+            if max_cell_len > 200:
+                ws.row_dimensions[excel_row].height = min(409, 90)
+            elif max_cell_len > 80:
+                ws.row_dimensions[excel_row].height = min(409, 60)
+            else:
+                ws.row_dimensions[excel_row].height = 20
+            rows_written += 1
+
+        # Column widths: wide for description-like columns so headers and content aren't truncated
+        for col_idx, col_name in enumerate(headers, start=1):
+            col_letter = get_column_letter(col_idx)
+            header_len = len(str(col_name))
+            if _is_long_text_column(col_name):
+                ws.column_dimensions[col_letter].width = max(header_len + 2, 50)
+            else:
+                ws.column_dimensions[col_letter].width = max(header_len + 2, 14)
+        return rows_written
     
     def _find_sheet_name(self, available_sheets: list, preferred_names: list) -> str:
         """Find the best matching sheet name from available sheets"""
@@ -702,6 +1107,29 @@ class BatchControlMatcher:
                                 })
         
         return controls
+
+    def _detect_tab4_header_row(self, ws_tab4) -> int:
+        """
+        Detect which row in Tab 4 contains the column headers (Product, Operational Process, Control ID, etc.).
+        Templates may use row 2, 5, or 6. Returns the row number (1-based) with the most matching headers.
+        """
+        known_tokens = {
+            'product', 'operational', 'process', 'control', 'id', 'name', 'description',
+            'owner', 'key', 'state', 'type', 'frequency', 'automation', 'merged', 'partner', 'risk', 'sox', 'flag'
+        }
+        best_row, best_count = 2, 0
+        for row in range(2, 7):  # try rows 2, 3, 4, 5, 6
+            count = 0
+            for col_idx in range(1, min(ws_tab4.max_column + 1, 30)):
+                cell = ws_tab4.cell(row=row, column=col_idx)
+                if cell.value:
+                    val = str(cell.value).strip().lower()
+                    if any(t in val for t in known_tokens) and len(val) > 2:
+                        count += 1
+            if count > best_count:
+                best_count = count
+                best_row = row
+        return best_row
     
     def _populate_tab4(self, ws_tab4, excel_row: int, matched_row: pd.Series, df_tab2: pd.DataFrame) -> int:
         """
@@ -728,10 +1156,10 @@ class BatchControlMatcher:
             'SOX Flag': ['SOX Flag', 'sox_flag', 'SOXFlag'],
         }
         
-        # Get all Tab 4 column headers (assume row 2 is header)
+        tab4_header_row = self._detect_tab4_header_row(ws_tab4)
         tab4_headers = {}
         for col_idx in range(1, ws_tab4.max_column + 1):
-            header_cell = ws_tab4.cell(row=2, column=col_idx)
+            header_cell = ws_tab4.cell(row=tab4_header_row, column=col_idx)
             if header_cell.value:
                 header_name = str(header_cell.value).strip()
                 tab4_headers[header_name] = col_idx

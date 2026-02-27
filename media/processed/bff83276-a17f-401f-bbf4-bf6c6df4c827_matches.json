@@ -1,0 +1,9 @@
+[
+  {
+    "control_id": "824477",
+    "control_name": "Independent quality assurance (QA) on closed internal investigations",
+    "description": "Monthly, Quality Assurance management runs a process in ReviewMaster that extracts a random sample of closed internal investigations. QA models and audit checklists assign a numeric quality score based on the accuracy of the final resolution and adherence to procedures. Pre-set thresholds (e.g., a minimum 95% accuracy score for all sampled cases) are checked to determine if the investigations meet the \"definition of thorough\" or quality standards. The QA Governance System renders a final status\u2014Pass or Fail\u2014and can automatically trigger a re-opening of the case. If a systemic deficiency is identified in the investigations, an email is automatically routed to the head of Quality Assurance who assigns an SME to remediate the process breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.2812871394458268,
+    "tab2_row_index": 90
+  }
+]

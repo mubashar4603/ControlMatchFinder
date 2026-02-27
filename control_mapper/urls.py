@@ -11,6 +11,8 @@ urlpatterns = [
     path('api/files/', views.list_files, name='list_files'),
     path('api/files/<int:file_id>/', views.get_file_info, name='get_file_info'),
     path('api/batch-process/', batch_views.batch_process_file, name='batch_process_file'),
+    path('api/accept-match/', batch_views.accept_match, name='accept_match'),
+    path('api/apply-accepted-matches/', batch_views.apply_accepted_matches, name='apply_accepted_matches'),
     path('api/batch-download/<str:file_id>/', batch_views.batch_download_file, name='batch_download_file'),
 ]
 

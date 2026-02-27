@@ -165,6 +165,28 @@
             transform: none;
         }
 
+        .accept-match-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+        .accept-match-btn:hover { background: #218838; }
+        .reject-match-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .reject-match-btn:hover { background: #5a6268; }
+
         .loading {
             display: none;
             text-align: center;
@@ -523,7 +545,7 @@
                 <div class="batch-section-subtitle">
                     Upload your Excel file with Tab 4 (Control Inventory) and Tab 2 (Risk Taxonomy). 
                     The system will read the control description from Tab 4, cell F7, match it against all controls in Tab 2 (Column L), 
-                    display up to 10 best matches on Tab 4 (rows below F7), and auto-populate Tab 4 and Tab 3 with attributes from the best match.
+                    and show the top 10 matches below. Click <strong>Accept</strong> on the match you want—only then will Tab 4 (row 7) and Tab 3 be populated with that match.
                 </div>
                 
                 <div class="batch-upload-area" id="batchUploadArea">
@@ -548,24 +570,26 @@
                     <p>Processing your file... Reading control from Tab 4, cell F7 and matching against all controls in Tab 2...</p>
                 </div>
 
-                <!-- Results Table Section -->
+                <!-- Results Table Section - Top 10 matches with Accept/Reject -->
                 <div id="resultsSection" style="display: none; margin-top: 40px;">
                     <div class="section-title" style="margin-bottom: 20px;">
-                        📋 Matched Results
+                        📋 Top 10 Matches – Choose one to populate Tab 3 & Tab 4
+                    </div>
+                    <p id="resultsMessage" style="margin-bottom: 15px; color: var(--text-secondary);"></p>
+                    <div id="inputControlDescriptionBlock" style="display: none; margin-bottom: 20px; padding: 16px; background: var(--bg-light); border-radius: 12px; border-left: 4px solid var(--primary-blue);">
+                        <div style="font-weight: 600; margin-bottom: 8px; color: var(--primary-blue);">Input control description (Tab 4, cell F7)</div>
+                        <div id="inputControlDescriptionText" style="color: var(--text-primary); white-space: pre-wrap; word-wrap: break-word; line-height: 1.5;"></div>
                     </div>
                     <div style="overflow-x: auto; background: white; border-radius: 12px; box-shadow: var(--shadow-md);">
                         <table id="resultsTable">
                             <thead>
                                 <tr>
-                                    <th style="min-width: 350px;">Change Request</th>
-                                    <th>Match Rank</th>
+                                    <th>Rank</th>
                                     <th>Control ID</th>
                                     <th>Control Name</th>
                                     <th>Matched Control Description</th>
                                     <th style="text-align: center;">Similarity Score</th>
-                                    <th style="min-width: 300px;">Why Matched</th>
-                                    <th>Control Owner</th>
-                                    <th>Risk Category</th>
+                                    <th style="text-align: center;">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="resultsTableBody">
@@ -575,7 +599,7 @@
                     </div>
                     <div style="margin-top: 20px; text-align: right;">
                         <button class="batch-btn" onclick="downloadResultsFile()" id="downloadBtn" style="display: none;">
-                            📥 Download Excel File
+                            📥 Download Excel (populates all accepted)
                         </button>
                     </div>
                 </div>
@@ -607,6 +631,9 @@
             batchFile: null,
             lastDownloadUrl: null,
             lastFilename: null,
+            lastFileId: null,
+            lastMatches: null,
+            acceptedMatchIndices: [],
             activeRequests: new Set(),
             alertTimeout: null,
             modalActionCallback: null
@@ -858,31 +885,26 @@
                         if (data.success) {
                             AppState.lastDownloadUrl = data.download_url;
                             AppState.lastFilename = data.filename || 'processed_controls.xlsx';
+                            AppState.lastFileId = data.file_id;
+                            AppState.lastMatches = data.matches || [];
+                            AppState.acceptedMatchIndices = [];
                             
-                            const matchesCount = data.matches_count || 0;
-                            const bestMatchScore = data.best_match_score || 0;
-                            const tab4Populated = data.tab4_populated || 0;
-                            const tab3Populated = data.tab3_populated || 0;
+                            const resultsSection = document.getElementById('resultsSection');
+                            const resultsMessage = document.getElementById('resultsMessage');
+                            const downloadBtn = document.getElementById('downloadBtn');
+                            if (resultsSection) resultsSection.style.display = 'block';
+                            if (resultsMessage) resultsMessage.textContent = data.message || 'Review the matches below and click Accept on the one you want to use to populate Tab 3 and Tab 4 row 7.';
+                            if (downloadBtn) downloadBtn.style.display = 'none';
+                            var inputBlock = document.getElementById('inputControlDescriptionBlock');
+                            var inputText = document.getElementById('inputControlDescriptionText');
+                            if (inputBlock && inputText) {
+                                var desc = data.input_control_description || '';
+                                inputText.textContent = desc;
+                                inputBlock.style.display = desc ? 'block' : 'none';
+                            }
+                            displayMatchesTable(AppState.lastMatches);
                             
-                            // Show modal with processing results
-                            let modalMessage = `Your file has been processed successfully!<br><br>`;
-                            modalMessage += `<strong>✓ Found ${matchesCount} matches</strong> - Top 10 matches displayed on Tab 4 (rows below F7)<br>`;
-                            modalMessage += `<strong>✓ Best match score:</strong> ${(bestMatchScore * 100).toFixed(1)}%<br>`;
-                            modalMessage += `<strong>✓ Tab 4 auto-populated:</strong> ${tab4Populated} fields (row 7)<br>`;
-                            modalMessage += `<strong>✓ Tab 3 auto-populated:</strong> ${tab3Populated} fields (row 7)<br><br>`;
-                            modalMessage += `You can download the processed Excel file to see the results.`;
-                            
-                            showModal(
-                                'Processing Complete',
-                                modalMessage,
-                                'success',
-                                'Download File',
-                                () => {
-                                    if (AppState.lastDownloadUrl) {
-                                        window.location.href = AppState.lastDownloadUrl;
-                                    }
-                                }
-                            );
+                            showAlert(data.message || 'Found ' + (data.matches_count || 0) + ' matches. Click Accept on your chosen match to populate Tab 3 and Tab 4.', true, 'success');
                         }
                     });
                 } else {
@@ -911,7 +933,109 @@
             });
         }
 
-        // Optimized table rendering with document fragments
+        // Render top 10 matches with Accept/Reject for new flow
+        function displayMatchesTable(matches) {
+            const tbody = document.getElementById('resultsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (!matches || matches.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="padding: 40px; text-align: center; color: var(--text-light);">No matches found</td></tr>';
+                return;
+            }
+            const fragment = document.createDocumentFragment();
+            matches.forEach((m, idx) => {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-match-index', idx);
+                tr.style.borderBottom = '1px solid var(--border-color)';
+                if (idx === 0) tr.style.backgroundColor = '#f0f7ff';
+                const rank = idx + 1;
+                const score = parseFloat(m.similarity_score) || 0;
+                const pct = (score * 100).toFixed(1) + '%';
+                const scoreColor = score >= 0.7 ? '#28a745' : score >= 0.5 ? '#ff9800' : '#f44336';
+                const desc = (m.description || '-').toString();
+                const name = (m.control_name || '-').toString();
+                const nameShort = name.length > 60 ? name.substring(0, 60) + '...' : name;
+                tr.innerHTML =
+                    '<td style="padding: 12px; text-align: center; font-weight: 600;">' + rank + '</td>' +
+                    '<td style="padding: 12px;">' + escapeHtml(m.control_id || '-') + '</td>' +
+                    '<td style="padding: 12px; max-width: 280px; word-wrap: break-word;">' + escapeHtml(nameShort) + '</td>' +
+                    '<td style="padding: 12px; max-width: 500px; word-wrap: break-word; white-space: normal;">' + escapeHtml(desc) + '</td>' +
+                    '<td style="padding: 12px; text-align: center;"><span style="display: inline-block; background: ' + scoreColor + '; color: white; padding: 6px 12px; border-radius: 8px; font-weight: 600;">' + pct + '</span></td>' +
+                    '<td style="padding: 12px; text-align: center;" class="action-cell"><button type="button" class="accept-match-btn" data-index="' + idx + '">Accept</button> <button type="button" class="reject-match-btn" data-index="' + idx + '">Reject</button></td>';
+                fragment.appendChild(tr);
+            });
+            tbody.appendChild(fragment);
+            tbody.querySelectorAll('.accept-match-btn').forEach(btn => {
+                btn.addEventListener('click', function() { acceptMatch(parseInt(this.getAttribute('data-index'), 10)); });
+            });
+            tbody.querySelectorAll('.reject-match-btn').forEach(btn => {
+                btn.addEventListener('click', function() { rejectMatch(parseInt(this.getAttribute('data-index'), 10)); });
+            });
+            updateAcceptedState();
+        }
+        
+        function updateAcceptedState() {
+            var indices = AppState.acceptedMatchIndices || [];
+            var downloadBtn = document.getElementById('downloadBtn');
+            if (downloadBtn) downloadBtn.style.display = indices.length ? 'inline-block' : 'none';
+            var tbody = document.getElementById('resultsTableBody');
+            if (!tbody) return;
+            tbody.querySelectorAll('tr[data-match-index]').forEach(tr => {
+                var idx = parseInt(tr.getAttribute('data-match-index'), 10);
+                var actionCell = tr.querySelector('td.action-cell');
+                if (!actionCell) return;
+                var isAccepted = indices.indexOf(idx) >= 0;
+                if (isAccepted) {
+                    actionCell.innerHTML = '<span style="color: #28a745; font-weight: 500;">Accepted</span> <button type="button" class="reject-match-btn" data-index="' + idx + '">Unaccept</button>';
+                    var unacceptBtn = actionCell.querySelector('.reject-match-btn');
+                    if (unacceptBtn) unacceptBtn.addEventListener('click', function() { unacceptMatch(parseInt(this.getAttribute('data-index'), 10)); });
+                } else {
+                    actionCell.innerHTML = '<button type="button" class="accept-match-btn" data-index="' + idx + '">Accept</button> <button type="button" class="reject-match-btn" data-index="' + idx + '">Reject</button>';
+                    actionCell.querySelectorAll('.accept-match-btn').forEach(btn => { btn.addEventListener('click', function() { acceptMatch(parseInt(this.getAttribute('data-index'), 10)); }); });
+                    actionCell.querySelectorAll('.reject-match-btn').forEach(btn => { btn.addEventListener('click', function() { rejectMatch(parseInt(this.getAttribute('data-index'), 10)); }); });
+                }
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function acceptMatch(index) {
+            if (!AppState.lastFileId) {
+                showModal('No file', 'No processed file. Run Find Best Match Controls first.', 'warning');
+                return;
+            }
+            var list = AppState.acceptedMatchIndices || [];
+            if (list.indexOf(index) >= 0) return;
+            list.push(index);
+            AppState.acceptedMatchIndices = list;
+            updateAcceptedState();
+            showAlert('Match accepted. Accept more if needed, then click Download Excel.', true, 'success');
+        }
+        
+        function unacceptMatch(index) {
+            var list = (AppState.acceptedMatchIndices || []).filter(function(i) { return i !== index; });
+            AppState.acceptedMatchIndices = list;
+            updateAcceptedState();
+        }
+
+        function rejectMatch(index) {
+            var list = (AppState.acceptedMatchIndices || []).filter(function(i) { return i !== index; });
+            AppState.acceptedMatchIndices = list;
+            updateAcceptedState();
+            var row = document.querySelector('#resultsTableBody tr[data-match-index="' + index + '"]');
+            if (row) {
+                row.style.opacity = '0.5';
+                row.style.backgroundColor = '#f5f5f5';
+                var actionCell = row.querySelector('td.action-cell');
+                if (actionCell) actionCell.innerHTML = '<span style="color: var(--text-light);">Rejected</span>';
+            }
+        }
+
+        // Optimized table rendering with document fragments (legacy)
         function displayResultsTable(results) {
             const tbody = document.getElementById('resultsTableBody');
             if (!tbody) return;
@@ -1054,32 +1178,53 @@
         }
 
         function downloadResultsFile() {
-            if (!AppState.lastDownloadUrl) {
-                showModal(
-                    'Download Unavailable',
-                    'No file is available for download. Please process a file first to generate results.',
-                    'warning'
-                );
+            var fileId = AppState.lastFileId;
+            var accepted = AppState.acceptedMatchIndices || [];
+            if (!fileId) {
+                showModal('Download Unavailable', 'No file is available. Process a file first with Find Best Match Controls.', 'warning');
                 return;
             }
-            
-            try {
-                const a = document.createElement('a');
-                a.href = AppState.lastDownloadUrl;
-                a.download = AppState.lastFilename || 'matched_controls.xlsx';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                
-                showAlert('Download started successfully', true, 'success');
-            } catch (error) {
-                console.error('Download error:', error);
-                showModal(
-                    'Download Error',
-                    'An error occurred while downloading the file. Please try again or contact support if the problem persists.',
-                    'error'
-                );
+            if (accepted.length === 0) {
+                showModal('No matches accepted', 'Accept at least one match from the table, then click Download Excel.', 'warning');
+                return;
             }
+            if (AppState.activeRequests.has('apply-download')) {
+                showAlert('Download in progress...', true, 'info');
+                return;
+            }
+            AppState.activeRequests.add('apply-download');
+            fetch('/api/apply-accepted-matches/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ file_id: fileId, accepted_match_indices: accepted })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                AppState.activeRequests.delete('apply-download');
+                if (data.error) {
+                    showModal('Download failed', data.error, 'error');
+                    return;
+                }
+                if (data.success && data.download_url) {
+                    AppState.lastDownloadUrl = data.download_url;
+                    AppState.lastFilename = data.filename || AppState.lastFilename;
+                    var a = document.createElement('a');
+                    a.href = data.download_url;
+                    a.download = data.filename || 'matched_controls.xlsx';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    showAlert(data.message || 'Download started.', true, 'success');
+                }
+            })
+            .catch(function(err) {
+                AppState.activeRequests.delete('apply-download');
+                showModal('Error', 'Request failed. Please try again.', 'error');
+                console.error(err);
+            });
         }
 
         // Cleanup on page unload

@@ -1,0 +1,72 @@
+[
+  {
+    "control_id": "825385",
+    "control_name": "Daily Experian Data Verification - IGC",
+    "description": "Daily, the IG Card Credit team monitors Magenta DQ for Experian (EP) and TransUnion (TU) data quality by operating the IG Card Credit Acquisition Attributes Fill Rate Check. This check verifies the fill rate for all applications decisioned by Credit from day-2 to day-62. An email containing the control output is sent to the IG Card Acquisition team, flagging any anomalous data attributes as a break. The control owner investigates identified breaks; if confirmed as a true break, a Jira ticket is created for remediation.  Updates are posted to the process confluence page weekly until resolution.",
+    "similarity_score": 1.0,
+    "tab2_row_index": 1074
+  },
+  {
+    "control_id": "824591",
+    "control_name": "Address hygiene sync",
+    "description": "Monthly,\u00a0Data Mgmt management\u00a0runs a process in\u00a0Experian\u00a0that cleanses the address book. Standardization algorithms assign a \"CASS Certified\" status. Pre-set thresholds (e.g., Valid Zip+4) are checked to determine if the address meets the \"definition of deliverable\". The\u00a0Update Jobrenders a final decision\u2014Commit\u2014and automatically corrects the database. If mail is returned, an email is automatically routed to the\u00a0Data Quality Lead\u00a0who assigns an\u00a0SME\u00a0to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.34160102472019094,
+    "tab2_row_index": 379
+  },
+  {
+    "control_id": "825272",
+    "control_name": "Card destruction log validation",
+    "description": "Daily,\u00a0Card Ops managementruns a process in\u00a0LogBook\u00a0that tracks shredding. Verification rules assign a \"Shred Count\". Pre-set thresholds (e.g., Matches Return Count) are checked to determine if the disposal meets the \"definition of secure\". The\u00a0Log\u00a0renders a final status\u2014Verified\u2014and automatically signs off. If cards vanish, an email is automatically routed to the\u00a0Ops Directorwho assigns an\u00a0SME\u00a0to remediate the security breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.23290011136705463,
+    "tab2_row_index": 960
+  },
+  {
+    "control_id": "824926",
+    "control_name": "Encoding quality verification",
+    "description": "Daily,\u00a0Item Processing managementruns a process in\u00a0NCR\u00a0that verifies MICR encoding. Optical scanners assign a \"Read Rate\". Pre-set thresholds (e.g., Amount Matches Image) are checked to determine if the item meets the \"definition of processed\". The\u00a0System\u00a0renders a final decision\u2014Clear\u2014and automatically bundles the cash letter. If encoding is wrong, an email is automatically routed to the\u00a0Ops Director\u00a0who assigns an\u00a0SMEto remediate the balancing breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.22718522520274737,
+    "tab2_row_index": 614
+  },
+  {
+    "control_id": "824746",
+    "control_name": "ACH file transmission monitoring",
+    "description": "Daily,\u00a0Payment Ops management\u00a0runs a process in\u00a0MoveITthat monitors outbound ACH files. Job status codes assign a \"Transfer State\" (Success/Fail). Pre-set thresholds (e.g., Sent by 6pm) are checked to determine if the file meets the \"definition of timely\". The\u00a0System\u00a0renders a final decision\u2014Alert\u2014and automatically retries. If the file is stuck, an email is automatically routed to the\u00a0Ops Directorwho assigns an\u00a0SMEto remediate the settlement breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.22428805532269647,
+    "tab2_row_index": 534
+  },
+  {
+    "control_id": "824829",
+    "control_name": "SQL backup job monitoring",
+    "description": "Daily,\u00a0DBA managementruns a process in\u00a0Redgate\u00a0that monitors backup jobs. Status codes assign a \"Job Result\" (Success/Fail). Pre-set thresholds (e.g., 100% completion) are checked to determine if the DB meets the \"definition of protected\". The\u00a0Monitor\u00a0renders a final decision\u2014Alert\u2014and automatically retries. If backups fail, an email is automatically routed to the\u00a0Database Leadwho assigns an\u00a0SME\u00a0to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.223243976595706,
+    "tab2_row_index": 567
+  },
+  {
+    "control_id": "825314",
+    "control_name": "Backup restore test validation",
+    "description": "Quarterly,\u00a0Storage Ops managementruns a process in\u00a0NetBackup\u00a0that verifies restores. Verification rules assign a \"Data Integrity\" status. Pre-set thresholds (e.g., 100% Valid) are checked to determine if the backup meets the \"definition of recoverable\". The\u00a0Report\u00a0renders a final status\u2014Pass\u2014and automatically logs the test. If restores fail, an email is automatically routed to the\u00a0Infra Lead\u00a0who assigns an\u00a0SME\u00a0to remediate the resilience breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.22134631128740695,
+    "tab2_row_index": 1002
+  },
+  {
+    "control_id": "824949",
+    "control_name": "Tape transport lockbox usage",
+    "description": "Per Shipment,\u00a0Data Center managementruns a process in\u00a0IronMountainthat verifies transport containers. Security rules assign a \"Lock Status\". Pre-set thresholds (e.g., Sealed) are checked to determine if the media meets the \"definition of secure\". The\u00a0Logrenders a final status\u2014Verified\u2014and automatically hands off to driver. If tapes travel loose, an email is automatically routed to the\u00a0CISO\u00a0who assigns an\u00a0SMEto remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.22090942684629059,
+    "tab2_row_index": 637
+  },
+  {
+    "control_id": "824477",
+    "control_name": "Independent quality assurance (QA) on closed internal investigations",
+    "description": "Monthly, Quality Assurance management runs a process in ReviewMaster that extracts a random sample of closed internal investigations. QA models and audit checklists assign a numeric quality score based on the accuracy of the final resolution and adherence to procedures. Pre-set thresholds (e.g., a minimum 95% accuracy score for all sampled cases) are checked to determine if the investigations meet the \"definition of thorough\" or quality standards. The QA Governance System renders a final status\u2014Pass or Fail\u2014and can automatically trigger a re-opening of the case. If a systemic deficiency is identified in the investigations, an email is automatically routed to the head of Quality Assurance who assigns an SME to remediate the process breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.21909461871278071,
+    "tab2_row_index": 90
+  },
+  {
+    "control_id": "824705",
+    "control_name": "Manual bankruptcy entry QC",
+    "description": "Monthly,\u00a0Bankruptcy Ops management\u00a0runs a process in\u00a0NICEthat reviews manual status updates. QA reviewers assign an \"Accuracy Score\". Pre-set thresholds (e.g., 100% accurate coding) are checked to determine if the team meets the \"definition of quality\". The\u00a0Reportrenders a final status\u2014Pass or Fail\u2014and automatically assigns training. If errors occur, an email is automatically routed to the\u00a0Ops Manager\u00a0who assigns an\u00a0SME\u00a0to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.21889933162942957,
+    "tab2_row_index": 493
+  }
+]

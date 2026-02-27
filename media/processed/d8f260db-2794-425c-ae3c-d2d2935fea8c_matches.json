@@ -1,0 +1,51 @@
+[
+  {
+    "control_id": "825384",
+    "control_name": "Updated eMail in Wallet - IGC",
+    "description": "Daily, the IG Card Engineering Team runs a process in Magenta which identifies the recent email contact updates on file on Partner's side and compares them to the Incomes the firm has storted in Magenta.  Where a mismatch is found, an error flag is raised.  The Engineering team investigates the error and, where appropriate, manually updates Magenta.  Results are stored on the control's confluence page.",
+    "similarity_score": 0.7604099999999999,
+    "tab2_row_index": 1072
+  },
+  {
+    "control_id": "824502",
+    "control_name": "CLI income validation logic",
+    "description": "Per Request,\u00a0Credit Ops managementruns a process in\u00a0LineManager\u00a0that evaluates CLI requests. Logic rules assign a \"DTI Ratio\" based on stated income. Pre-set thresholds (e.g., DTI < 40%) are checked to determine if the customer meets the \"definition of ability to pay\". The\u00a0System\u00a0renders a final decision\u2014Grant or Deny\u2014and automatically updates the line. If a CLI is granted without income check, an email is automatically routed to the\u00a0Credit Policy Mgrwho assigns an\u00a0SME\u00a0to remediate the underwriting breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.5470954088985615,
+    "tab2_row_index": 290
+  },
+  {
+    "control_id": "825343",
+    "control_name": "Collateral address verification",
+    "description": "Event-driven,\u00a0Collateral Ops management\u00a0runs a process in\u00a0USPSthat validates addresses. Logic rules assign a \"Valid Address\" flag. Pre-set thresholds (e.g., Valid) are checked to determine if the asset meets the \"definition of verified\". The\u00a0System\u00a0renders a final decision\u2014Book\u2014and automatically updates the file. If addresses are wrong, an email is automatically routed to the\u00a0Credit Ops Mgrwho assigns an\u00a0SME\u00a0to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.4263260139025813,
+    "tab2_row_index": 1031
+  },
+  {
+    "control_id": "824465",
+    "control_name": "Hard-coded system limits (min/max) within the product parameter module",
+    "description": "Per Deployment, Product and Engineering management runs an automated process in ParamGuard that extracts the product parameter module. Automated scripts assign numeric status scores based on the presence of hard-coded system limits for all credit variables. Pre-set hard thresholds (e.g., zero allowable deviation from min/max APR or fee caps) are checked to determine if the module meets the \"definition of safe\" or quality standards. The Deployment Pipeline renders a final status\u2014Verified\u2014and automatically triggers the move to production. If a parameter is found without a hard-coded limit, an alert is automatically routed to the head of Core Engineering who assigns an SME to remediate the system breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.42466512276926527,
+    "tab2_row_index": 78
+  },
+  {
+    "control_id": "824834",
+    "control_name": "Manual underwriting QC",
+    "description": "Monthly,\u00a0Credit Quality managementruns a process in\u00a0LOS\u00a0that samples manual approvals. QC reviewers assign an \"Error Rate\". Pre-set thresholds (e.g., < 2% critical errors) are checked to determine if the team meets the \"definition of quality\". The\u00a0Report\u00a0renders a final status\u2014Pass or Fail\u2014and automatically mandates training. If quality drops, an email is automatically routed to the\u00a0Credit VP\u00a0who assigns an\u00a0SME\u00a0to remediate the decisioning breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.3973819740049786,
+    "tab2_row_index": 572
+  },
+  {
+    "control_id": "824413",
+    "control_name": "Metro 2 file validation",
+    "description": "Monthly,\u00a0Data Governance managementruns a process in\u00a0BureauLink\u00a0that validates the monthly credit reporting file. Logic checks assign \"Error\" flags to records with illogical data (e.g., Account Open Date > Current Date). Pre-set thresholds (e.g., <0.5% reject rate) are checked to determine if the file meets the \"definition of accurate\". The\u00a0Reporting Gateway\u00a0renders a final decision\u2014Transmit or Abort\u2014and automatically alerts the data team. If the file is rejected by the bureau, an email is automatically routed to the\u00a0head of Data Gov\u00a0who assigns an\u00a0SME\u00a0to remediate the reporting breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.33754278414546723,
+    "tab2_row_index": 201
+  },
+  {
+    "control_id": "824658",
+    "control_name": "AVM (Automated Valuation Model) validation",
+    "description": "Annually,\u00a0Model Risk managementruns a process in\u00a0CoreLogic\u00a0that backtests AVM accuracy against actual sales. Statistical models assign a \"PPE\" (Projected Prediction Error). Pre-set thresholds (e.g., Error < 10%) are checked to determine if the model meets the \"definition of valid\". The\u00a0Report\u00a0renders a final decision\u2014Approve or Recalibrate\u2014and automatically updates the policy. If valuations drift, an email is automatically routed to the\u00a0Credit CROwho assigns an\u00a0SME\u00a0to remediate the collateral breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.31314035956689845,
+    "tab2_row_index": 446
+  }
+]

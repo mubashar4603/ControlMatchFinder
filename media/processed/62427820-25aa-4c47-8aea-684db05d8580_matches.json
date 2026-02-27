@@ -1,0 +1,37 @@
+[
+  {
+    "control_id": "824406",
+    "control_name": "Automated daily sync with national FCRA and internal \"Do Not Call/Mail\" lists",
+    "description": "Daily, Privacy management runs a process in PrivacySync that extracts updated national \"Do Not Call/Mail\" registries and internal opt-out files. Integration models assign a \"Suppressed\" status to any customer record appearing on these lists. Pre-set thresholds (e.g., 100% suppression of all registered leads within 24 hours of list update) are checked to determine if the data sync meets the \"definition of compliant\" or privacy standards. The Customer Relationship Management ('CRM') system renders a final status\u2014Sync Complete\u2014and automatically triggers the suppression of those records from all active campaigns. If the sync cycle fails, an email is automatically routed to the head of Privacy who assigns an SME to remediate the sync breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 1.0,
+    "tab2_row_index": 19
+  },
+  {
+    "control_id": "824448",
+    "control_name": "Automated data-tagging for state-resident \"PII\" (California, Virginia, etc.)",
+    "description": "Daily, Privacy management runs a process in TagMaster that extracts data from all new cardholder profiles and applies state-specific geographic tags (e.g., CCPA/CPRA tags). Data-tagging models assign specific numeric codes based on the customer's state of residence to govern data rights. Pre-set thresholds (e.g., 100% accuracy in tagging state-specific PII) are checked to determine if the data meets the \"definition of compliant\" or privacy standards. The Master Data Management ('MDM') System renders a final status\u2014Tagged\u2014and automatically triggers state-specific data retention and deletion rules. If a resident's data is mis-tagged, an alert is automatically routed to the head of Privacy who assigns an SME to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.707390550907676,
+    "tab2_row_index": 61
+  },
+  {
+    "control_id": "824460",
+    "control_name": "Automated Data Mapping and individual rights fulfillment portal",
+    "description": "Daily, Privacy and Data Governance management runs an automated process in RightsManager that maps personal data across internal systems and cloud storage. Data discovery algorithms assign a \"Data Map\" score based on the accuracy of PII location. Pre-set thresholds (e.g., 100% completion of data mapping for new systems) are checked to ensure the portal meets the \"definition of compliant\" or privacy standards. The Rights Fulfillment Portal renders a final status\u2014System Mapped\u2014and automatically triggers the fulfillment of individual rights requests (e.g., access, deletion). If a data segment is missed during mapping, an email is automatically routed to the head of Privacy who assigns an SME to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.7053702498182286,
+    "tab2_row_index": 73
+  },
+  {
+    "control_id": "824420",
+    "control_name": "Automated \"Opt-Out\" scrubbing against survey distribution lists",
+    "description": "Weekly, Customer Experience management runs an automated process in SurveyShield that extracts the current master survey list and cross-references it against national and internal \"Do Not Contact\" registries. Automated suppression logic assigns an \"Excluded\" status to any matching records. Pre-set thresholds (e.g., 100% suppression of opted-out leads) are checked to ensure compliance with privacy standards. The Distribution System renders a final status\u2014Ready for Send\u2014and automatically removes ineligible contacts. If the scrubbing logic fails, an alert is automatically routed to the head of Privacy who assigns an SME to remediate the compliance breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.6592466979196645,
+    "tab2_row_index": 33
+  },
+  {
+    "control_id": "824420",
+    "control_name": "Automated \"Opt-Out\" scrubbing against survey distribution lists",
+    "description": "Weekly, Customer Experience management runs an automated process in SurveyShield that extracts the current master survey list and cross-references it against national and internal \"Do Not Contact\" registries. Automated suppression logic assigns an \"Excluded\" status to any matching records. Pre-set thresholds (e.g., 100% suppression of opted-out leads) are checked to ensure compliance with privacy standards. The Distribution System renders a final status\u2014Ready for Send\u2014and automatically removes ineligible contacts. If the scrubbing logic fails, an alert is automatically routed to the head of Privacy who assigns an SME to remediate the compliance breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.6592466979196645,
+    "tab2_row_index": 33
+  }
+]

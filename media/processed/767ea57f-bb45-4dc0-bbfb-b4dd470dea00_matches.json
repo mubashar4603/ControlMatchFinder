@@ -1,0 +1,9 @@
+[
+  {
+    "control_id": "824591",
+    "control_name": "Address hygiene sync",
+    "description": "Monthly,\u00a0Data Mgmt management\u00a0runs a process in\u00a0Experian\u00a0that cleanses the address book. Standardization algorithms assign a \"CASS Certified\" status. Pre-set thresholds (e.g., Valid Zip+4) are checked to determine if the address meets the \"definition of deliverable\". The\u00a0Update Jobrenders a final decision\u2014Commit\u2014and automatically corrects the database. If mail is returned, an email is automatically routed to the\u00a0Data Quality Lead\u00a0who assigns an\u00a0SME\u00a0to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.5623342593066734,
+    "tab2_row_index": 379
+  }
+]

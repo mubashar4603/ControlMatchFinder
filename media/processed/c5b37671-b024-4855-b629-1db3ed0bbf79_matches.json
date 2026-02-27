@@ -1,0 +1,72 @@
+[
+  {
+    "control_id": "824591",
+    "control_name": "Address hygiene sync",
+    "description": "Monthly,\u00a0Data Mgmt management\u00a0runs a process in\u00a0Experian\u00a0that cleanses the address book. Standardization algorithms assign a \"CASS Certified\" status. Pre-set thresholds (e.g., Valid Zip+4) are checked to determine if the address meets the \"definition of deliverable\". The\u00a0Update Jobrenders a final decision\u2014Commit\u2014and automatically corrects the database. If mail is returned, an email is automatically routed to the\u00a0Data Quality Lead\u00a0who assigns an\u00a0SME\u00a0to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.4556712965333667,
+    "tab2_row_index": 379
+  },
+  {
+    "control_id": "825272",
+    "control_name": "Card destruction log validation",
+    "description": "Daily,\u00a0Card Ops managementruns a process in\u00a0LogBook\u00a0that tracks shredding. Verification rules assign a \"Shred Count\". Pre-set thresholds (e.g., Matches Return Count) are checked to determine if the disposal meets the \"definition of secure\". The\u00a0Log\u00a0renders a final status\u2014Verified\u2014and automatically signs off. If cards vanish, an email is automatically routed to the\u00a0Ops Directorwho assigns an\u00a0SME\u00a0to remediate the security breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.30649506355586936,
+    "tab2_row_index": 960
+  },
+  {
+    "control_id": "824926",
+    "control_name": "Encoding quality verification",
+    "description": "Daily,\u00a0Item Processing managementruns a process in\u00a0NCR\u00a0that verifies MICR encoding. Optical scanners assign a \"Read Rate\". Pre-set thresholds (e.g., Amount Matches Image) are checked to determine if the item meets the \"definition of processed\". The\u00a0System\u00a0renders a final decision\u2014Clear\u2014and automatically bundles the cash letter. If encoding is wrong, an email is automatically routed to the\u00a0Ops Director\u00a0who assigns an\u00a0SMEto remediate the balancing breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.30185472354446835,
+    "tab2_row_index": 614
+  },
+  {
+    "control_id": "824746",
+    "control_name": "ACH file transmission monitoring",
+    "description": "Daily,\u00a0Payment Ops management\u00a0runs a process in\u00a0MoveITthat monitors outbound ACH files. Job status codes assign a \"Transfer State\" (Success/Fail). Pre-set thresholds (e.g., Sent by 6pm) are checked to determine if the file meets the \"definition of timely\". The\u00a0System\u00a0renders a final decision\u2014Alert\u2014and automatically retries. If the file is stuck, an email is automatically routed to the\u00a0Ops Directorwho assigns an\u00a0SMEto remediate the settlement breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.29986820183550006,
+    "tab2_row_index": 534
+  },
+  {
+    "control_id": "824829",
+    "control_name": "SQL backup job monitoring",
+    "description": "Daily,\u00a0DBA managementruns a process in\u00a0Redgate\u00a0that monitors backup jobs. Status codes assign a \"Job Result\" (Success/Fail). Pre-set thresholds (e.g., 100% completion) are checked to determine if the DB meets the \"definition of protected\". The\u00a0Monitor\u00a0renders a final decision\u2014Alert\u2014and automatically retries. If backups fail, an email is automatically routed to the\u00a0Database Leadwho assigns an\u00a0SME\u00a0to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.2986875539954349,
+    "tab2_row_index": 567
+  },
+  {
+    "control_id": "824714",
+    "control_name": "Outbound letter archival check",
+    "description": "Daily,\u00a0Document Ops managementruns a process in\u00a0CMOD\u00a0that verifies archival of generated letters. Indexing rules assign a \"Document ID\" to each PDF. Pre-set thresholds (e.g., 100% archived) are checked to determine if the batch meets the \"definition of stored\". The\u00a0Report\u00a0renders a final status\u2014Verified\u2014and automatically purges the print file. If a letter is not archived, an email is automatically routed to the\u00a0Ops VP\u00a0who assigns an\u00a0SME\u00a0to remediate the retention breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.2985993590628764,
+    "tab2_row_index": 502
+  },
+  {
+    "control_id": "825075",
+    "control_name": "Check image availability check",
+    "description": "Daily,\u00a0Item Processing management\u00a0runs a process in\u00a0Archivethat verifies image storage. Indexing rules assign an \"Image Present\" flag. Pre-set thresholds (e.g., 100% Retrievable) are checked to determine if the batch meets the \"definition of stored\". The\u00a0System\u00a0renders a final decision\u2014Alert\u2014and automatically requests rescan. If images are lost, an email is automatically routed to the\u00a0Ops Director\u00a0who assigns an\u00a0SME\u00a0to remediate the retention breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.298079682419313,
+    "tab2_row_index": 763
+  },
+  {
+    "control_id": "825031",
+    "control_name": "Lockbox character recognition QC",
+    "description": "Daily,\u00a0Payment Ops management\u00a0runs a process in\u00a0RemitPlusthat verifies OCR reads. IQA models assign a \"Confidence Score\". Pre-set thresholds (e.g., High Confidence) are checked to determine if the read meets the \"definition of accurate\". The\u00a0System\u00a0renders a final decision\u2014Post or Review\u2014and automatically queues exceptions. If OCR fails, an email is automatically routed to the\u00a0Ops VP\u00a0who assigns an\u00a0SME\u00a0to remediate the processing breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.2975238067233319,
+    "tab2_row_index": 719
+  },
+  {
+    "control_id": "825112",
+    "control_name": "ATM check amount validation",
+    "description": "Daily,\u00a0Item Processing management\u00a0runs a process in\u00a0NCR\u00a0that verifies ATM reads. IQA models assign a \"Confidence Score\". Pre-set thresholds (e.g., High Confidence) are checked to determine if the amount meets the \"definition of accurate\". The\u00a0System\u00a0renders a final decision\u2014Post or Review\u2014and automatically queues exceptions. If the ATM is wrong, an email is automatically routed to the\u00a0Ops Director\u00a0who assigns an\u00a0SME\u00a0to remediate the balancing breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.29709283384691093,
+    "tab2_row_index": 800
+  },
+  {
+    "control_id": "825280",
+    "control_name": "Check repair verification",
+    "description": "Daily,\u00a0Item Processing managementruns a process in\u00a0NCR\u00a0that verifies repairs. QC reviewers assign a \"Repair Accuracy\". Pre-set thresholds (e.g., 100% Correct) are checked to determine if the item meets the \"definition of processed\". The\u00a0System\u00a0renders a final decision\u2014Clear\u2014and automatically bundles the file. If repairs fail, an email is automatically routed to the\u00a0Ops Directorwho assigns an\u00a0SME\u00a0to remediate the balancing breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.2970549058731731,
+    "tab2_row_index": 968
+  }
+]

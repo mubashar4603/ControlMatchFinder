@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,12 +21,33 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-qh#yfd#o&lto78ahh&kyx&wjojps7f+xh(m)61sy%51f3)8o!s'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-qh#yfd#o&lto78ahh&kyx&wjojps7f+xh(m)61sy%51f3)8o!s')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# Allow localhost and ngrok tunnels (so you can serve via ngrok)
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    '.ngrok.io',
+    '.ngrok-free.app',
+    '.ngrok-free.dev',
+    "vaporously-ectypal-khalil.ngrok-free.dev"
+]
+
+# CSRF: allow localhost and, when using ngrok, set NGROK_URL to your tunnel URL (e.g. https://abc123.ngrok-free.app)
+CSRF_TRUSTED_ORIGINS = [
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
+    "https://vaporously-ectypal-khalil.ngrok-free.dev"
+]
+_ngrok_url = os.environ.get('NGROK_URL', '').strip().rstrip('/')
+if _ngrok_url:
+    CSRF_TRUSTED_ORIGINS.append(_ngrok_url)
+
+# When behind ngrok (or another HTTPS proxy), trust X-Forwarded-Proto so request.is_secure() works
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition

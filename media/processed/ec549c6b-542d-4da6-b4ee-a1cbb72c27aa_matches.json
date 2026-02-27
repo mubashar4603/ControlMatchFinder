@@ -1,0 +1,23 @@
+[
+  {
+    "control_id": "828277",
+    "control_name": "Authorization Hold Times - IGC",
+    "description": "Continuously, the IG Card transaction processing rules set hold timelines for pre-authorizatiuons.  The process was developed by the IG Card business and Engineering.  The process is automated and utilizes rule sets based on expiry dates for each merchant category.  IG Card automatically expires the authorization and releases the OTB once the target expiry date is reached.  In the event of a breach a jira is opened by the IG Card Engineering team and an investigation is assigned.  Resolutions are stored on the process' confluence page.",
+    "similarity_score": 1.0,
+    "tab2_row_index": 1075
+  },
+  {
+    "control_id": "824967",
+    "control_name": "Contract expiration alert",
+    "description": "Monthly,\u00a0Sourcing managementruns a process in\u00a0Ariba\u00a0that tracks expiry dates. Aging rules assign a \"Days to Expiry\". Pre-set thresholds (e.g., Alert at 90 days) are checked to determine if the contract meets the \"definition of active\". The\u00a0System\u00a0renders a final decision\u2014Notify\u2014and automatically emails the owner. If a contract lapses, an email is automatically routed to the\u00a0Sourcing VPwho assigns an\u00a0SME\u00a0to remediate the legal breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.5550496538874261,
+    "tab2_row_index": 655
+  },
+  {
+    "control_id": "824478",
+    "control_name": "Chip & magstripe personalization QC",
+    "description": "Daily,\u00a0Card Bureau managementruns a process in\u00a0PersoCheck\u00a0that tests a sample of printed cards. Readers assign a \"Readability\" score to the EMV chip and magstripe. Pre-set thresholds (e.g., 100% read rate) are checked to determine if the batch meets the \"definition of functional\". The\u00a0QC Stationrenders a final decision\u2014Ship or Scrap\u2014and automatically logs the defect rate. If bad cards are shipped, an email is automatically routed to the\u00a0Card Vendor Mgr\u00a0who assigns an\u00a0SME\u00a0to remediate the quality breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.3189629762857028,
+    "tab2_row_index": 266
+  }
+]

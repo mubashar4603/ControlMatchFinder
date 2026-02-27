@@ -1,0 +1,9 @@
+[
+  {
+    "control_id": "825385",
+    "control_name": "Daily Experian Data Verification - IGC",
+    "description": "Daily, the IG Card Credit team monitors Magenta DQ for Experian (EP) and TransUnion (TU) data quality by operating the IG Card Credit Acquisition Attributes Fill Rate Check. This check verifies the fill rate for all applications decisioned by Credit from day-2 to day-62. An email containing the control output is sent to the IG Card Acquisition team, flagging any anomalous data attributes as a break. The control owner investigates identified breaks; if confirmed as a true break, a Jira ticket is created for remediation.  Updates are posted to the process confluence page weekly until resolution.",
+    "similarity_score": 0.86088,
+    "tab2_row_index": 1074
+  }
+]

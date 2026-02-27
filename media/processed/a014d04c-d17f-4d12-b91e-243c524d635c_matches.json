@@ -1,0 +1,72 @@
+[
+  {
+    "control_id": "824502",
+    "control_name": "CLI income validation logic",
+    "description": "Per Request,\u00a0Credit Ops managementruns a process in\u00a0LineManager\u00a0that evaluates CLI requests. Logic rules assign a \"DTI Ratio\" based on stated income. Pre-set thresholds (e.g., DTI < 40%) are checked to determine if the customer meets the \"definition of ability to pay\". The\u00a0System\u00a0renders a final decision\u2014Grant or Deny\u2014and automatically updates the line. If a CLI is granted without income check, an email is automatically routed to the\u00a0Credit Policy Mgrwho assigns an\u00a0SME\u00a0to remediate the underwriting breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.5487059987753516,
+    "tab2_row_index": 290
+  },
+  {
+    "control_id": "824708",
+    "control_name": "1099-C generation threshold check",
+    "description": "Annually,\u00a0Tax Ops management\u00a0runs a process in\u00a0TaxPort\u00a0that identifies charged-off debt. Logic rules assign a \"Forgiven Amount\". Pre-set thresholds (e.g., Amount >= $600) are checked to determine if the form meets the \"definition of required\". The\u00a0System\u00a0renders a final decision\u2014File\u2014and automatically mails the form. If a filing is missed, an email is automatically routed to the\u00a0Tax Directorwho assigns an\u00a0SME\u00a0to remediate the IRS breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.4308668125098836,
+    "tab2_row_index": 496
+  },
+  {
+    "control_id": "825343",
+    "control_name": "Collateral address verification",
+    "description": "Event-driven,\u00a0Collateral Ops management\u00a0runs a process in\u00a0USPSthat validates addresses. Logic rules assign a \"Valid Address\" flag. Pre-set thresholds (e.g., Valid) are checked to determine if the asset meets the \"definition of verified\". The\u00a0System\u00a0renders a final decision\u2014Book\u2014and automatically updates the file. If addresses are wrong, an email is automatically routed to the\u00a0Credit Ops Mgrwho assigns an\u00a0SME\u00a0to remediate the data breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.4272825022870997,
+    "tab2_row_index": 1031
+  },
+  {
+    "control_id": "824465",
+    "control_name": "Hard-coded system limits (min/max) within the product parameter module",
+    "description": "Per Deployment, Product and Engineering management runs an automated process in ParamGuard that extracts the product parameter module. Automated scripts assign numeric status scores based on the presence of hard-coded system limits for all credit variables. Pre-set hard thresholds (e.g., zero allowable deviation from min/max APR or fee caps) are checked to determine if the module meets the \"definition of safe\" or quality standards. The Deployment Pipeline renders a final status\u2014Verified\u2014and automatically triggers the move to production. If a parameter is found without a hard-coded limit, an alert is automatically routed to the head of Core Engineering who assigns an SME to remediate the system breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.42519843023233583,
+    "tab2_row_index": 78
+  },
+  {
+    "control_id": "824465",
+    "control_name": "Hard-coded system limits (min/max) within the product parameter module",
+    "description": "Per Deployment, Product and Engineering management runs an automated process in ParamGuard that extracts the product parameter module. Automated scripts assign numeric status scores based on the presence of hard-coded system limits for all credit variables. Pre-set hard thresholds (e.g., zero allowable deviation from min/max APR or fee caps) are checked to determine if the module meets the \"definition of safe\" or quality standards. The Deployment Pipeline renders a final status\u2014Verified\u2014and automatically triggers the move to production. If a parameter is found without a hard-coded limit, an alert is automatically routed to the head of Core Engineering who assigns an SME to remediate the system breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.42519843023233583,
+    "tab2_row_index": 78
+  },
+  {
+    "control_id": "825331",
+    "control_name": "Payroll tax filing validation",
+    "description": "Quarterly,\u00a0Payroll management\u00a0runs a process in\u00a0ADPthat validates the 941. Logic rules assign a \"Tax Due\". Pre-set thresholds (e.g., Matches Liability) are checked to determine if the filing meets the \"definition of accurate\". The\u00a0System\u00a0renders a final decision\u2014File\u2014and automatically pays the IRS. If we file wrong, an email is automatically routed to the\u00a0Controller\u00a0who assigns an\u00a0SME\u00a0to remediate the tax breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.4214805323489237,
+    "tab2_row_index": 1019
+  },
+  {
+    "control_id": "825263",
+    "control_name": "Systemic TDR identification logic",
+    "description": "Daily,\u00a0Credit Policy managementruns a process in\u00a0LMS\u00a0that checks mod terms. Logic rules assign a \"TDR Flag\". Pre-set thresholds (e.g., Concession + Distress) are checked to determine if the loan meets the \"definition of impaired\". The\u00a0System\u00a0renders a final decision\u2014Code\u2014and automatically updates the reserve. If TDRs are missed, an email is automatically routed to the\u00a0Credit Controller\u00a0who assigns an\u00a0SMEto remediate the reporting breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.41670591587365846,
+    "tab2_row_index": 951
+  },
+  {
+    "control_id": "824478",
+    "control_name": "Chip & magstripe personalization QC",
+    "description": "Daily,\u00a0Card Bureau managementruns a process in\u00a0PersoCheck\u00a0that tests a sample of printed cards. Readers assign a \"Readability\" score to the EMV chip and magstripe. Pre-set thresholds (e.g., 100% read rate) are checked to determine if the batch meets the \"definition of functional\". The\u00a0QC Stationrenders a final decision\u2014Ship or Scrap\u2014and automatically logs the defect rate. If bad cards are shipped, an email is automatically routed to the\u00a0Card Vendor Mgr\u00a0who assigns an\u00a0SME\u00a0to remediate the quality breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.4163875941431553,
+    "tab2_row_index": 266
+  },
+  {
+    "control_id": "825366",
+    "control_name": "Cross-campaign dedup",
+    "description": "Per Campaign,\u00a0Marketing Ops management\u00a0runs a process in\u00a0Unicathat checks exclusion lists. Logic rules assign a \"Excluded\" flag. Pre-set thresholds (e.g., Unique User) are checked to determine if the list meets the \"definition of efficient\". The\u00a0System\u00a0renders a final decision\u2014Dedup\u2014and automatically updates the count. If we double mail, an email is automatically routed to the\u00a0Marketing VP\u00a0who assigns an\u00a0SME\u00a0to remediate the waste breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.4031159598898666,
+    "tab2_row_index": 1054
+  },
+  {
+    "control_id": "824841",
+    "control_name": "Loan modification TDR flag",
+    "description": "Event-driven,\u00a0Loss Mitigation managementruns a process in\u00a0LMS\u00a0that evaluates mods. Logic rules assign a \"TDR Flag\" if rate is reduced for distress. Pre-set thresholds (e.g., Flagged correctly) are checked to determine if the loan meets the \"definition of impaired\". The\u00a0System\u00a0renders a final decision\u2014Code TDR\u2014and automatically updates the reserve. If a TDR is missed, an email is automatically routed to the\u00a0Credit Controllerwho assigns an\u00a0SME\u00a0to remediate the reporting breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.4026686532667318,
+    "tab2_row_index": 579
+  }
+]

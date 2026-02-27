@@ -1,0 +1,9 @@
+[
+  {
+    "control_id": "824465",
+    "control_name": "Hard-coded system limits (min/max) within the product parameter module",
+    "description": "Per Deployment, Product and Engineering management runs an automated process in ParamGuard that extracts the product parameter module. Automated scripts assign numeric status scores based on the presence of hard-coded system limits for all credit variables. Pre-set hard thresholds (e.g., zero allowable deviation from min/max APR or fee caps) are checked to determine if the module meets the \"definition of safe\" or quality standards. The Deployment Pipeline renders a final status\u2014Verified\u2014and automatically triggers the move to production. If a parameter is found without a hard-coded limit, an alert is automatically routed to the head of Core Engineering who assigns an SME to remediate the system breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.4249169173188531,
+    "tab2_row_index": 78
+  }
+]

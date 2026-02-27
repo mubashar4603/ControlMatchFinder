@@ -1,0 +1,30 @@
+[
+  {
+    "control_id": "828277",
+    "control_name": "Authorization Hold Times - IGC",
+    "description": "Continuously, the IG Card transaction processing rules set hold timelines for pre-authorizatiuons.  The process was developed by the IG Card business and Engineering.  The process is automated and utilizes rule sets based on expiry dates for each merchant category.  IG Card automatically expires the authorization and releases the OTB once the target expiry date is reached.  In the event of a breach a jira is opened by the IG Card Engineering team and an investigation is assigned.  Resolutions are stored on the process' confluence page.",
+    "similarity_score": 1.0,
+    "tab2_row_index": 1075
+  },
+  {
+    "control_id": "825071",
+    "control_name": "Firewall config change monitoring",
+    "description": "Continuous,\u00a0NetSec management\u00a0runs a process in\u00a0Tufin\u00a0that tracks rule changes. Change detection models assign an \"Authorization Status\". Pre-set thresholds (e.g., Change Ticket Matched) are checked to determine if the edit meets the \"definition of authorized\". The\u00a0System\u00a0renders a final decision\u2014Alert\u2014and automatically notifies the SOC. If a rogue rule exists, an email is automatically routed to the\u00a0CISOwho assigns an\u00a0SMEto remediate the config breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.2072590547582429,
+    "tab2_row_index": 759
+  },
+  {
+    "control_id": "824970",
+    "control_name": "ATM check image validation",
+    "description": "Daily,\u00a0Item Processing managementruns a process in\u00a0NCR\u00a0that reviews ATM images. IQA models assign a \"Read Rate\". Pre-set thresholds (e.g., Amount Matches) are checked to determine if the deposit meets the \"definition of valid\". The\u00a0System\u00a0renders a final decision\u2014Post\u2014and automatically adjusts the hold. If the ATM misreads, an email is automatically routed to the\u00a0Ops VP\u00a0who assigns an\u00a0SME\u00a0to remediate the balancing breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.19261725272462948,
+    "tab2_row_index": 658
+  },
+  {
+    "control_id": "824938",
+    "control_name": "Image QA threshold check",
+    "description": "Daily,\u00a0Item Processing managementruns a process in\u00a0NCR\u00a0that tests image size/DPI. IQA models assign a \"Quality Score\". Pre-set thresholds (e.g., Usable Image) are checked to determine if the item meets the \"definition of exchangeable\". The\u00a0Systemrenders a final decision\u2014Accept\u2014and automatically rejects bad images. If blurry checks pass, an email is automatically routed to the\u00a0Ops VP\u00a0who assigns an\u00a0SME\u00a0to remediate the processing breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.1587872585989863,
+    "tab2_row_index": 626
+  }
+]

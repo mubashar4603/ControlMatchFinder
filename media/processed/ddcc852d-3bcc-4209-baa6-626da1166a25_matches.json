@@ -1,0 +1,72 @@
+[
+  {
+    "control_id": "825384",
+    "control_name": "Updated eMail in Wallet - IGC",
+    "description": "Daily, the IG Card Engineering Team runs a process in Magenta which identifies the recent email contact updates on file on Partner's side and compares them to the Incomes the firm has storted in Magenta.  Where a mismatch is found, an error flag is raised.  The Engineering team investigates the error and, where appropriate, manually updates Magenta.  Results are stored on the control's confluence page.",
+    "similarity_score": 0.8574920867739957,
+    "tab2_row_index": 1072
+  },
+  {
+    "control_id": "825075",
+    "control_name": "Check image availability check",
+    "description": "Daily,\u00a0Item Processing management\u00a0runs a process in\u00a0Archivethat verifies image storage. Indexing rules assign an \"Image Present\" flag. Pre-set thresholds (e.g., 100% Retrievable) are checked to determine if the batch meets the \"definition of stored\". The\u00a0System\u00a0renders a final decision\u2014Alert\u2014and automatically requests rescan. If images are lost, an email is automatically routed to the\u00a0Ops Director\u00a0who assigns an\u00a0SME\u00a0to remediate the retention breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.35203933857310793,
+    "tab2_row_index": 763
+  },
+  {
+    "control_id": "825026",
+    "control_name": "Address change validation letter",
+    "description": "Daily,\u00a0Ops management\u00a0runs a process in\u00a0LetterTrack\u00a0that triggers letters to old/new addresses. Logic rules assign a \"Validation Sent\" flag. Pre-set thresholds (e.g., Sent to Both) are checked to determine if the change meets the \"definition of secure\". The\u00a0System\u00a0renders a final decision\u2014Mail\u2014and automatically logs the event. If the alert fails, an email is automatically routed to the\u00a0Ops Director\u00a0who assigns an\u00a0SME\u00a0to remediate the notification breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.35134688279134785,
+    "tab2_row_index": 714
+  },
+  {
+    "control_id": "825280",
+    "control_name": "Check repair verification",
+    "description": "Daily,\u00a0Item Processing managementruns a process in\u00a0NCR\u00a0that verifies repairs. QC reviewers assign a \"Repair Accuracy\". Pre-set thresholds (e.g., 100% Correct) are checked to determine if the item meets the \"definition of processed\". The\u00a0System\u00a0renders a final decision\u2014Clear\u2014and automatically bundles the file. If repairs fail, an email is automatically routed to the\u00a0Ops Directorwho assigns an\u00a0SME\u00a0to remediate the balancing breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.35064976126098524,
+    "tab2_row_index": 968
+  },
+  {
+    "control_id": "825248",
+    "control_name": "MICR repair verification",
+    "description": "Daily,\u00a0Item Processing managementruns a process in\u00a0NCR\u00a0that verifies repairs. QC reviewers assign a \"Repair Accuracy\". Pre-set thresholds (e.g., 100% Correct) are checked to determine if the item meets the \"definition of processed\". The\u00a0System\u00a0renders a final decision\u2014Clear\u2014and automatically bundles the file. If encoding is wrong, an email is automatically routed to the\u00a0Ops Directorwho assigns an\u00a0SME\u00a0to remediate the balancing breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.35061502210948026,
+    "tab2_row_index": 936
+  },
+  {
+    "control_id": "824708",
+    "control_name": "1099-C generation threshold check",
+    "description": "Annually,\u00a0Tax Ops management\u00a0runs a process in\u00a0TaxPort\u00a0that identifies charged-off debt. Logic rules assign a \"Forgiven Amount\". Pre-set thresholds (e.g., Amount >= $600) are checked to determine if the form meets the \"definition of required\". The\u00a0System\u00a0renders a final decision\u2014File\u2014and automatically mails the form. If a filing is missed, an email is automatically routed to the\u00a0Tax Directorwho assigns an\u00a0SME\u00a0to remediate the IRS breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.34996794874020337,
+    "tab2_row_index": 496
+  },
+  {
+    "control_id": "825331",
+    "control_name": "Payroll tax filing validation",
+    "description": "Quarterly,\u00a0Payroll management\u00a0runs a process in\u00a0ADPthat validates the 941. Logic rules assign a \"Tax Due\". Pre-set thresholds (e.g., Matches Liability) are checked to determine if the filing meets the \"definition of accurate\". The\u00a0System\u00a0renders a final decision\u2014File\u2014and automatically pays the IRS. If we file wrong, an email is automatically routed to the\u00a0Controller\u00a0who assigns an\u00a0SME\u00a0to remediate the tax breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.3412833760550553,
+    "tab2_row_index": 1019
+  },
+  {
+    "control_id": "825016",
+    "control_name": "Payment coupon read rate",
+    "description": "Daily,\u00a0Payment Ops management\u00a0runs a process in\u00a0OPEX\u00a0that scans envelopes. Optical scanners assign a \"Coupon Present\" flag. Pre-set thresholds (e.g., Coupon Matches Check) are checked to determine if the payment meets the \"definition of processed\". The\u00a0System\u00a0renders a final decision\u2014Scan\u2014and automatically indexes the payment. If coupons are missing, an email is automatically routed to the\u00a0Ops Director\u00a0who assigns an\u00a0SME\u00a0to remediate the efficiency breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.33311637189006127,
+    "tab2_row_index": 704
+  },
+  {
+    "control_id": "825366",
+    "control_name": "Cross-campaign dedup",
+    "description": "Per Campaign,\u00a0Marketing Ops management\u00a0runs a process in\u00a0Unicathat checks exclusion lists. Logic rules assign a \"Excluded\" flag. Pre-set thresholds (e.g., Unique User) are checked to determine if the list meets the \"definition of efficient\". The\u00a0System\u00a0renders a final decision\u2014Dedup\u2014and automatically updates the count. If we double mail, an email is automatically routed to the\u00a0Marketing VP\u00a0who assigns an\u00a0SME\u00a0to remediate the waste breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.3274876337908886,
+    "tab2_row_index": 1054
+  },
+  {
+    "control_id": "825206",
+    "control_name": "Hard bounce deactivation",
+    "description": "Per Campaign,\u00a0Email Ops managementruns a process in\u00a0SendGrid\u00a0that processes hard bounces. Logic rules assign a \"Deactivate\" flag. Pre-set thresholds (e.g., Immediate Removal) are checked to determine if the list meets the \"definition of clean\". The\u00a0System\u00a0renders a final decision\u2014Remove\u2014and automatically updates the DB. If we mail dead addresses, an email is automatically routed to the\u00a0Marketing VPwho assigns an\u00a0SME\u00a0to remediate the reputation breach. Remediations are stored on the control's confluence page.",
+    "similarity_score": 0.32576360348366734,
+    "tab2_row_index": 894
+  }
+]

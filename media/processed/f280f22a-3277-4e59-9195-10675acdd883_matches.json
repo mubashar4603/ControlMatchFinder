@@ -1,0 +1,9 @@
+[
+  {
+    "control_id": "825385",
+    "control_name": "Multiple Account Owners Check - IGC",
+    "description": "Daily, the IG Card Product team runs a process that extracts data from Magenta and compares the Customer Status Table and IG Card Panel to identify active accounts with more than one named owner. This report is distributed as part of the Daily Compliance Controls suite, flagging any accounts with multiple owners accounts and checking them against the Snowflake verified account owner data set.  When breaks are detected, the IG Card Product team creates an incident report and escalates the issue to the Client Service team for resolution. All reporting and escalation tracking are stored on the control\u2019s confluence page.",
+    "similarity_score": 0.7627687639502467,
+    "tab2_row_index": 1073
+  }
+]
